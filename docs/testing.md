@@ -81,7 +81,7 @@ The suite's weakest assertions, named, not hidden:
 - Eight assertions pin a `typeof` shape rather than a behaviour: `tests/ci.test.js:143-152`
   (five, on parsed issue-form fields — the shape *is* the contract there),
   `tests/open-pr.test.js:735,745` (two, on option defaults), and
-  `tests/pack-guard.test.js:82` (one, on a script's presence). Each is admissible for its
+  `tests/pack-guard.test.js:96` (one, on a script's presence). Each is admissible for its
   own contract; none of them may be the *only* witness of a behaviour.
 - `tests/docs.test.js` did not read `AGENTS.md`, so the paths map had no forcing function.
   That debt is closed by this change: the map's rows are now asserted to exist
