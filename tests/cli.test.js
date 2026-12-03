@@ -145,6 +145,12 @@ test('every declared flag appears in its own command help', async () => {
   }
 });
 
+test('the stale help states the approved-only rule the wider wording once replaced', async () => {
+  const { out } = await run(['stale', '--help']);
+  assert.ok(out.includes('mark its approved dependents stale'), 'stale --help no longer names the dependents it marks stale');
+  assert.ok(!out.includes('mark every existing dependent stale'), 'stale --help teaches the wider rule this change corrected');
+});
+
 test('a value flag without a placeholder is reported instead of shipped', () => {
   assert.equal(helpProblems().filter((problem) => /placeholder/.test(problem)).length, 0);
 });
