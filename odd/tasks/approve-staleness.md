@@ -286,3 +286,59 @@ and becomes a test.
   42 packed files against 6 entries, exit 0. What is *not* established is the audit's product — the reading a
   stranger gets, and whatever the record fails to name — and no sentence in this record claims it is.
   `J3` stays open for the next session that has a judge registry.
+
+- **L12** — **`J3`, the closing audit, ran and did not pass clean.** Judge `jd-judge-a`, mode `SINGLE`
+  (the `PAIR` budget was spent by `J1` and `J2`), read-only, at artifact `06e52396`, tree
+  `8abb6f7a…0d74` — the merge of `origin/main 01db8e9` into this branch, done **before** the freeze so
+  the audit would describe the tree that is delivered rather than `ff404e9` and a later merge. It
+  reported `CLOSED-WITH-FINDINGS`: `S1`-`S9` met on the code, 13 findings (4 MAJOR, 7 MINOR, 2
+  SUGGESTION), 5 things it could not verify, and no CRITICAL. Diagnosis of `L11` is closed: the
+  registry resolves and the audit's product exists.
+  - **The four MAJOR, all fixed in `762c291`.** `docs/architecture.md` said `src/lib` holds no I/O;
+    `src/lib/evaluate.js:7` imports `existsSync`/`readFileSync` and is the first file there in the
+    repository's history to import `node:fs` — the page contradicted its own layout map. `docs/testing.md`
+    declared itself measured at its own commit with 6020 lines and 332 tests; the tree carried 6034 and
+    333. `docs/method.md` said `approve` refuses unless `check` would pass, when it accepts exactly the
+    two states `check` refuses — the page `README.md` sends a stranger to first. And three shipped
+    surfaces still taught the rule `J2` refuted: `docs/cli.md`, `skill/SKILL.md` and
+    `skill/references/03-estimate.md` said writing an approved estimate revokes the approval. `calc
+    --write` leaves `status: approved` with a hash that no longer matches; `stale` is the only command
+    that revokes. `L10`'s "taught everywhere it is stated" had reached eight surfaces and missed these
+    three.
+  - **`J3-011` fixed in `0646f7b`.** The `--help` surface that `J2` round 2 refuted had no test: the
+    help test only checked that declared flags appear. One case now pins the approved-only sentence and
+    the absence of the wider one.
+  - **`J3-007`, `J3-009`, `J3-012` fixed in `762c291`.** The debt citations in `docs/testing.md` were
+    recomputed against this tree (`tests/ci.test.js:185,207,208,213,216` and `tests/open-pr.test.js:763,773`;
+    the third one, `:82`→`:96`, moved in the merge). The stdin invariant now names all five commands that
+    never read it. `docs/artifacts.md` states the two blind spots of the normalized hash that only this
+    record named: trailing whitespace is invisible to it, and a two-space hard break is trailing
+    whitespace.
+  - **`J3-005`, corrected here because the log is append-only.** The delivered range at `06e52396` is
+    **2152 insertions, 185 deletions** over 22 files. `L10` published `1953`/`223`; no range I can
+    compute produces it — two-dot, three-dot, with and without the record all differ. The two corrective
+    commits add 32 insertions and 14 deletions over 8 files, and this entry moves the number again; the
+    count that binds is the one the pull request reports.
+  - **`J3-006`, corrected here for the same reason.** `L4`'s freeze digest `5cfb6bc5…a84ca10` describes
+    no blob: the blob at `1331189` is `5cfb6bc5bc2d9e68550e76378e2c6bc7753ff1b5`, whose tail is
+    `3ff1b5`. The published tail belongs to `b8a82fd`'s blob (`e638f465…da84ca10`), so the entry
+    spliced one object's head onto another's tail. The other three freeze claims hold exactly.
+  - **`J3-010`, corrected here.** The `S6` sentence still says the proof that `check` gains no write
+    path is that `check.js` imports no `node:fs`. The conclusion holds, the premise no longer carries
+    it: `check` calls `evaluateArtifact`, and `evaluate.js` imports `node:fs` — only `existsSync` and
+    `readFileSync`, which is the fact that decides it.
+  - **`J3-013`, named here.** `.gitignore` gained `.judge/` in this change — the parent's scratch for
+    judge rounds — and `S9` says the change moves nothing else. It stays, and this entry is where the
+    tenth line is accounted for.
+  - **`J3-008` left the record for its own issue.** `README.md:83` says the shipped code imports four
+    Node built-ins; `src/commands/install.js:13` adds `node:readline`, so there are five. Pre-existing
+    and outside this change: **#78**.
+  - **What the judge could not verify**, carried as it reported it: the `S9` falsifier (the 11-branch
+    matrix was never committed — `T7` says so), the historical measurements of `L2` and the `J1`/`J2`
+    rounds themselves, CI status for `06e52396` (no pull request existed at the freeze), the two
+    projects under `docs/validation/`, and whether `public/funky-forge-diagram.jpg` still depicts the
+    manual ritual — the caption at `docs/images/diagrams.md:76` asserts the rule `J3-004` refuted.
+  - After the corrections, measured on this tree: `node --test` 334 tests, 334 pass, 0 fail, 0 skipped;
+    `npm run pack:check` 42 packed files against 6 entries, exit 0.
+  - **`S10` remains open by the repository's own rule**: issue #71 carries `type:feature` and no
+    `status:approved`, so this branch is reviewable and not mergeable until a maintainer labels it.
