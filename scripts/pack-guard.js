@@ -140,6 +140,27 @@ export function npmCli({ env = process.env, exists = existsSync, real = realpath
   );
 }
 
+/**
+ * npm answers `pack --dry-run --json` with an array of results (npm 11) or with an object keyed by
+ * package name (npm 12). Both carry the same result per package; the file list is what this gate reads.
+ * @param {unknown} parsed
+ * @returns {Array<string>} the paths npm would pack
+ */
+export function packedFromJson(parsed) {
+  const results = Array.isArray(parsed)
+    ? parsed
+    : parsed !== null && typeof parsed === 'object'
+      ? Object.values(parsed)
+      : [];
+
+  const entry = results.find((result) => result !== null && typeof result === 'object' && Array.isArray(result.files));
+  if (!entry) {
+    throw new Error('npm pack reported no file list, so the packed set cannot be checked');
+  }
+
+  return entry.files.map((file) => normalize(file.path));
+}
+
 /** @param {string} root @returns {Array<string>} the paths npm would pack */
 export function packedFiles(root = ROOT) {
   const stdout = execFileSync(process.execPath, [npmCli(), 'pack', '--dry-run', '--json'], {
@@ -155,12 +176,7 @@ export function packedFiles(root = ROOT) {
     throw new Error('npm pack did not answer with JSON, so the packed set cannot be checked');
   }
 
-  const entry = Array.isArray(parsed) ? parsed[0] : null;
-  if (!entry || !Array.isArray(entry.files)) {
-    throw new Error('npm pack reported no file list, so the packed set cannot be checked');
-  }
-
-  return entry.files.map((file) => normalize(file.path));
+  return packedFromJson(parsed);
 }
 
 /**

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { delimiter, dirname, join } from 'node:path';
 
-import { checkEntriesPresent, checkPackList, isPermitted, npmCli, run } from '../scripts/pack-guard.js';
+import { checkEntriesPresent, checkPackList, isPermitted, npmCli, packedFromJson, run } from '../scripts/pack-guard.js';
 
 const ROOT = join(import.meta.dirname, '..');
 const PACKAGE = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
@@ -76,6 +76,20 @@ test('the packed set is asked of npm in JSON, never read from its human output',
   const invocation = source.split('\n').find((line) => line.includes("'pack', '--dry-run'"));
   assert.ok(invocation, 'pack-guard no longer runs npm pack');
   assert.match(invocation, /'--json'/, 'the pack call must ask for JSON: a lifecycle script inherits npm_config_json');
+});
+
+test('the packed set is read from the shape npm answered with, array or keyed by package name', () => {
+  const files = [{ path: 'bin/funky-forge.js' }, { path: './README.md' }];
+  const entry = { id: 'funky-forge@0.2.0', files };
+
+  // npm 11: an array of results. npm 12: an object keyed by package name.
+  assert.deepEqual(packedFromJson([entry]), ['bin/funky-forge.js', 'README.md']);
+  assert.deepEqual(packedFromJson({ 'funky-forge': entry }), ['bin/funky-forge.js', 'README.md']);
+
+  // An answer without a file list is still refused, whichever shape it arrives in.
+  assert.throws(() => packedFromJson([]), /reported no file list/);
+  assert.throws(() => packedFromJson({}), /reported no file list/);
+  assert.throws(() => packedFromJson([{ id: 'funky-forge@0.2.0' }]), /reported no file list/);
 });
 
 test('the gate runs from prepublishOnly, where a failure publishes nothing', () => {
