@@ -78,6 +78,11 @@ lost only its approval, which is why it can be approved again.
 5. keep exactly one trailing LF;
 6. keep the `calc` markers and their content.
 
+Two blind spots follow from those rules, stated here so no test claims otherwise: trailing spaces
+and tabs are stripped before hashing, so adding or removing them changes nothing the hash can see;
+and a two-space Markdown hard break is trailing whitespace, so inserting one changes what a reader
+sees while `approved_hash` stays the same.
+
 `check --json` returns `bodyHash` and `funky-forge approve` writes it into `approved_hash`; never
 compute it by hand. A mismatch while `approved` is `APPROVED_CONTENT_CHANGED`.
 

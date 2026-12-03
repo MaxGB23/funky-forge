@@ -2,7 +2,7 @@
 
 This page is the policy a reviewer applies and a contributor can read before writing a test.
 Every rule below is stated **true of this suite as it stands**, measured at the commit that
-carries this page — 26 test files, 6020 lines, 332 tests, `fail 0`, `skipped 0` on a green
+carries this page — 26 test files, 6040 lines, 334 tests, `fail 0`, `skipped 0` on a green
 run of `node --test`.
 Where the suite violates a rule, the violation is named in [Debt](#debt-not-precedent) with a
 `path:line`, as debt, not precedent.
@@ -83,9 +83,9 @@ enforced in review, and this page says so instead of pretending a gate exists.
 
 The suite's weakest assertions, named, not hidden:
 
-- Eight assertions pin a `typeof` shape rather than a behaviour: `tests/ci.test.js:143-152`
+- Eight assertions pin a `typeof` shape rather than a behaviour: `tests/ci.test.js:185,207,208,213,216`
   (five, on parsed issue-form fields — the shape *is* the contract there),
-  `tests/open-pr.test.js:735,745` (two, on option defaults), and
+  `tests/open-pr.test.js:763,773` (two, on option defaults), and
   `tests/pack-guard.test.js:96` (one, on a script's presence). Each is admissible for its
   own contract; none of them may be the *only* witness of a behaviour.
 - `tests/docs.test.js` did not read `AGENTS.md`, so the paths map had no forcing function.

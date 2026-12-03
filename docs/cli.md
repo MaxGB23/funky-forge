@@ -188,7 +188,7 @@ object on stdout and the report on stderr:
 | Output | The table, totals, and price; `--json` keeps two decimals in hours and unrounded money |
 | `--write` | Replaces only the region between `<!-- calc:start -->` and `<!-- calc:end -->`, idempotently |
 | Refuses | `CALC_MARKERS_MISSING`, `RATE_MISSING`, `BLOCK_ORDER_INVALID`, `CONTINGENCY_OUT_OF_BAND`, `MARGIN_MISSING`, `BLOCK_DUPLICATE` |
-| On an approved estimate | Succeeds, prints `APPROVED_CONTENT_CHANGED` to stderr, and the approval is revoked until re-gated |
+| On an approved estimate | Succeeds, prints `APPROVED_CONTENT_CHANGED` to stderr, and leaves `status: approved` with a hash that no longer matches; `stale` is the command that revokes it |
 
 `check` runs the same computation in memory, so the written table and the verified table cannot
 disagree by construction.

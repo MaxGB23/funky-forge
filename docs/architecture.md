@@ -99,8 +99,10 @@ funky-forge/
   rfcs/                     the design record behind the method
 ```
 
-`src/lib` holds no I/O: parsers and rules are pure functions over text and data, which is why the
-tests can exercise them without a filesystem. `src/commands` holds all the effects.
+`src/lib` holds the parsers and the rules. All but one are pure functions over text and data;
+`evaluate.js` is the exception and it only reads: `existsSync` and `readFileSync` against the artifact
+a command hands it, so that `check` and `approve` apply one rule set instead of two. It writes
+nothing. `src/commands` holds all the effects.
 
 ## The stack, and why not TypeScript
 
@@ -137,7 +139,8 @@ show for it.
    after approval is detectable without trusting anyone's memory.
 4. **One question, and only with a terminal.** `install` reads stdin only when it is a terminal,
    because replacing a copy a human may own is their call. With no terminal it prints a `reason:` and
-   exits `2` instead, so an agent never hangs. `check`, `calc` and `init` never read stdin at all.
+   exits `2` instead, so an agent never hangs. `check`, `calc`, `init`, `approve` and `stale` never
+   read stdin at all.
 5. **Fixed paths.** Phases map to file names that are not configurable, so two projects never
    disagree about where a decision lives.
 

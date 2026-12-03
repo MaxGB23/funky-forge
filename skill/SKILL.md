@@ -82,8 +82,9 @@ One path, variable depth: every project runs the same four phases.
 
 ## Money and numbers
 
-- Run `funky-forge calc --write` before the gate, never after approval: writing the table
-  changes the body and revokes approval.
+- Run `funky-forge calc --write` before the gate, never after approval: writing the table changes
+  the body, so `check` reports `APPROVED_CONTENT_CHANGED` while the approval still stands. `stale` is
+  the command that revokes it.
 - Never state a price the estimate does not compute. Explain the range, not one number.
 - TCO is separate from the price and never added to it.
 
