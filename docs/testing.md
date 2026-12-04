@@ -1,9 +1,10 @@
 # When a test is required, and what makes one admissible
 
 This page is the policy a reviewer applies and a contributor can read before writing a test.
-Every rule below is stated **true of this suite as it stands**, measured at the commit that
-carries this page — 26 test files, 6040 lines, 334 tests, `fail 0`, `skipped 0` on a green
-run of `node --test`.
+Every rule below is stated **true of this suite as it stands**. No count is written here on
+purpose: a number in prose is a measurement nobody re-takes, and this page went stale within days of
+being right. A green run of `node --test` prints the totals it actually has, and `fail 0`,
+`skipped 0` is what a green run looks like.
 Where the suite violates a rule, the violation is named in [Debt](#debt-not-precedent) with a
 `path:line`, as debt, not precedent.
 
@@ -27,8 +28,7 @@ A test is owed when something a caller can observe moves: a new exit code or mes
 changed flag, a different artifact written, a gate that now blocks, a packed file set that
 changed. The test asserts the observable — the exit code and the printed bytes, the tree
 after the command — not the internals that produced them. `src/lib/` modules are pinned
-through their exports, which is their public surface: 15 of the 26 test files import from
-`src/lib/`, the code commands and scripts reuse.
+through their exports, which is their public surface and the surface commands and scripts reuse.
 
 ## When a test is not required
 

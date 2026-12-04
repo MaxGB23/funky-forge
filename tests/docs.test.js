@@ -172,3 +172,16 @@ test('the README names the commands that write the gate', () => {
   assert.ok(readme.includes('funky-forge approve'), 'README.md does not name funky-forge approve');
   assert.ok(readme.includes('funky-forge stale'), 'README.md does not name funky-forge stale');
 });
+
+test('docs/testing.md states no live count of the suite it describes', () => {
+  const page = markdown('docs/testing.md');
+  const live = [
+    /\b\d+\s+test files\b/i,
+    /\b\d{4,}\s+lines\b/i,
+    /\b\d+\s+tests\b/i,
+  ];
+  for (const pattern of live) {
+    const match = page.match(pattern);
+    assert.equal(match, null, `docs/testing.md asserts a live count that nobody re-takes: "${match?.[0]}"`);
+  }
+});
