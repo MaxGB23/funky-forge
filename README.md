@@ -42,8 +42,8 @@ the direction that costs money. Writing the four artifacts down, in order, with 
 to let them contradict each other, fixed more than I expected. If you recognize yourself in that, this
 is for you — especially if you are just starting out.
 
-The method was validated end to end on two projects before any CLI code existed, and those two projects
-are the evidence rather than a testimonial: [docs/validation/](docs/validation/).
+The method was validated end to end on two projects before any CLI code existed, and then a third time
+through the CLI itself. Those runs are the evidence rather than a testimonial: [docs/validation/](docs/validation/).
 
 ## 🎯 Who this is for
 
@@ -140,7 +140,7 @@ funky-forge calc --write               # needs assumptions.hourly_rate and the f
 | [docs/cli.md](docs/cli.md) | Commands, flags, exit codes, full error catalogue, JSON shapes, guarantees |
 | [docs/release.md](docs/release.md) | How a version ships: staging over OIDC, the human approval, the tag, and the registry traps |
 | [docs/testing.md](docs/testing.md) | When a test is required, and what makes one admissible: measured rules, debt, refusals |
-| [docs/validation/](docs/validation/) | Two complete projects planned with the method, with their findings |
+| [docs/validation/](docs/validation/) | Two complete projects planned by hand, and a third through the CLI, with their findings |
 
 Start with the method if you are learning the loop, and with the architecture if you want to know why the tool cannot approve its own output.
 
