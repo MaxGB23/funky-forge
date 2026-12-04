@@ -125,6 +125,36 @@ export function tableRows(content) {
 }
 
 /**
+ * Table rows whose cell count does not match their header's. A cell wrapped over two lines leaves a
+ * continuation that does not start with `|`, so the row loses cells: it is reported here instead of
+ * being counted as a decision the gate never read.
+ * @param {string} content
+ * @returns {{row: number, cells: number, expected: number}[]}
+ */
+export function tableShapeErrors(content) {
+  const problems = [];
+  let expected = null;
+  let row = 0;
+  for (const line of String(content ?? '').replace(/\r\n/g, '\n').split('\n')) {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith('|')) {
+      expected = null;
+      row = 0;
+      continue;
+    }
+    const cells = trimmed.replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.trim());
+    if (cells.length > 0 && cells.every((cell) => /^:?-{3,}:?$/.test(cell))) continue;
+    row += 1;
+    if (expected === null) {
+      expected = cells.length;
+      continue;
+    }
+    if (cells.length !== expected) problems.push({ row, cells: cells.length, expected });
+  }
+  return problems;
+}
+
+/**
  * Text with fenced blocks and HTML comments removed, for content scans.
  * @param {string} body
  * @returns {string}

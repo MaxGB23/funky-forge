@@ -5,7 +5,7 @@
  */
 
 import { computeEstimate, money, readEstimateData, renderTable, TOLERANCE, validateEstimate } from './estimate.js';
-import { listItems, section, sections, tableRows } from './markdown.js';
+import { listItems, section, sections, tableRows, tableShapeErrors } from './markdown.js';
 
 const COMPONENT_MARKUP = /^(?:\*\*(.+?)\*\*|`([^`]+)`)/;
 const OPTIONAL_HEADING = /optional|opcional|add-on|complemento/i;
@@ -89,7 +89,14 @@ export function designCrossChecks({ designBody }) {
   }
 
   const nfr = findSection(designBody, /^nfr/i);
-  const nfrRows = nfr ? Math.max(0, tableRows(nfr.content).length - 1) : 0;
+  const shape = nfr ? tableShapeErrors(nfr.content) : [];
+  for (const problem of shape) {
+    errors.push({
+      code: 'TABLE_ROW_SHAPE',
+      message: `the NFR table row ${problem.row} has ${problem.cells} cell${problem.cells === 1 ? '' : 's'} and the header has ${problem.expected}: a cell wrapped over two lines is the usual cause, keep every row on one line`,
+    });
+  }
+  const nfrRows = nfr ? Math.max(0, tableRows(nfr.content).length - 1 - shape.length) : 0;
   if (nfrRows < 3) {
     errors.push({ code: 'NFR_INCOMPLETE', message: `the NFR section needs at least three decisions in its table, found ${nfrRows}` });
   }
