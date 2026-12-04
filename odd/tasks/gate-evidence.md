@@ -69,3 +69,30 @@ every table would refuse projects that were fine before this release.
 **L5** — Files touched, per unit, in three commits: `fix(check)` for #84 (`markdown.js`, `crosscheck.js`, its
 test, `docs/cli.md`, `docs/artifacts.md`); `docs(skill)` for #83 (template, reference, its test); `docs(testing)`
 for S5. Suite: 337 tests, all passing, `pack:check` clean.
+
+**L6** — J1, the plan judgment, returned `REJECT`-grade material: 15 findings, 1 blocker and 6 critical. It judged the
+plan **after** the first three commits had landed, which is its own finding (JD-A-013) and the reason this log is
+where the correction lives rather than a quiet edit of the specs. What it proved, and what was done:
+
+- **Blocker, fixed here.** `tableShapeErrors` could not see the wrap the issue itself reported: a wrap of the
+  **last** cell keeps the header width. The rule now reports two kinds from one scan, a short row and a line that
+  continues the row above; cells split on unescaped pipes outside code spans, which removed two false problems the
+  naive split produced in `docs/cli.md` and `skill/references/00-map.md`.
+- **Critical, fixed here.** The design reference named its item 6 "NFR table" while `required.js` requires the exact
+  title "NFR decisions": the same defect #83 was opened for, one surface deeper. `8010a81` renames it and a test now
+  matches every required section name against the reference's bolded items.
+- **Critical, deferred to #82's own change.** `approve` clears only `APPROVED_CONTENT_CHANGED` and `STALE_ARTIFACT`;
+  a third blocking state needs that set, the three documents that enumerate the exceptions, and
+  `tests/approve.test.js` in the same commit. The plan named none of them.
+- **Critical, deferred.** T2 said "the gate-report template", which does not exist: `skill/templates/` holds six
+  files and none is a gate report, and the field list a shipped agent reads is
+  `skill/references/schemas/artifacts.md`. The key is `artifact_hash`, validated by `APPROVED_HASH`, absence is
+  `GATE_REPORT_MALFORMED` quoting the hash to paste, mismatch is `GATE_REPORT_STALE` quoting both, checked in
+  `validateGateReport` and compared where `evaluate` already computes the hash.
+- **Critical, version.** The binding breaks every gate report written before it. At `0.2.0` this is `0.3.0`, with the
+  manifest, `skill/SKILL.md`'s frontmatter and the three `docs/cli.md` captures moving together.
+- **Critical, must-have located.** `GitHub` markers and date-based exemptions in L2 were the wrong defence: the judge
+  noted `date` is self-declared. The honest record is that the break is a decision, taken because optional binding
+  protects nobody.
+- **Scope, taken.** This change ships #84 and #83 plus S5. #82 gets its own branch and its own version bump: a
+  protocol break must not ride in the same pull request as a refusal that a patch release can explain.
