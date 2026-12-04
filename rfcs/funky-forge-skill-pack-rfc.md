@@ -1507,7 +1507,6 @@ Superseded by `rfcs/02-method-pack-version.md`, which issue
   a `reason:` and an exit code instead of a question. `--version` reads the manifest instead of
   printing a literal.
 
-## Errata
 
 - **2026-11-26 — the staleness rule is narrower than lines 422, 553 and 1075 of this record state.** Those
   lines say an approved artifact's change marks *every* dependent `stale`. The implemented rule, and
@@ -1517,3 +1516,27 @@ Superseded by `rfcs/02-method-pack-version.md`, which issue
   `STALE_ARTIFACT` for a state that artifact never entered — and `init` creates all four artifacts
   as `draft`. This record is settled and is not rewritten; the refinement arrived with
   `funky-forge approve` and `funky-forge stale` (issue #71, `odd/tasks/approve-staleness.md`).
+
+### 2026-12-04 — §17's validation plan assumed no CLI (§17)
+
+§17 was written before the tool existed, and step 3 says in as many words: "The method must stand with no CLI
+at all: do not use `funky-cli` or `funky pipeline`." Projects A and B were run that way, by hand, with
+`check: manual` on every page.
+
+A third run was made through the tool instead: `docs/validation/project-c.md`, with issue #72. It does not
+supersede A or B — it answers a different question — and three of §17's rows cannot be answered by it because
+they assume nothing can be checked by machine:
+
+- "Skill loaded correctly in two harnesses" is replaced by the count of `check` refusals a reviewer had to work
+  around, the count of hand edits to `.funky-forge/`, and the count of commands that could not run without a
+  flag the method does not document.
+- The other seven rows keep §17's exact wording, so the three pages compare.
+- "Turns per phase (median)" was recorded, not optimized, as §17 asks: 16, 9, 5 and 4 independent reviews for
+  the four phases, with two complete revocation cycles.
+- "Light reviews that escalated" was recorded with its trigger: seven of thirteen, five on a `high` finding and
+  two on scope that was not in the estimate.
+
+The run also produced three findings about the tool rather than the method, recorded in that page and outside
+this RFC: a gate report that is not bound to the artifact hash, a required section the contract does not list,
+and an NFR table certified without being read.
+
