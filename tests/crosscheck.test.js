@@ -192,17 +192,19 @@ test('a wrap of the last cell is refused too, though it keeps the header width',
 
 ## NFR decisions
 
-| NFR | Applies | How it is met | Not applicable because |
-|---|---|---|---|
-| Performance | yes | one server | |
-| Availability | yes | daily backup | |
-| Security | yes | TLS and HSTS, and
+| NFR | Decision |
+|---|---|
+| Performance | one server |
+| Availability | daily backup |
+| Security | TLS and HSTS, and
   session cookies |
 `;
   const { errors } = designCrossChecks({ designBody: body });
+  const codes = errors.map((error) => error.code);
+  assert.deepEqual(codes.filter((code) => code === 'TABLE_ROW_SHAPE'), [], 'the row keeps the header width, so it is not a short row');
   const wrapped = errors.filter((error) => error.code === 'TABLE_ROW_WRAPPED');
-  assert.equal(wrapped.length, 1, `expected one TABLE_ROW_WRAPPED, got ${JSON.stringify(errors.map((e) => e.code))}`);
-  assert.match(wrapped[0].message, /row 3\b/);
+  assert.equal(wrapped.length, 1, `expected one TABLE_ROW_WRAPPED, got ${JSON.stringify(codes)}`);
+  assert.ok(wrapped[0].message.includes('row 3'), wrapped[0].message);
 });
 
 test('a pipe inside a code span is content, not a cell separator', () => {
