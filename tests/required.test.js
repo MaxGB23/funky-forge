@@ -17,6 +17,22 @@ test('the must-have coverage section accepts the plural form the brief itself us
   assert.equal(match('Must-have to component map'), true);
 });
 
+test('every required design section is a bolded item in the design reference', async () => {
+  const { readFileSync } = await import('node:fs');
+  const text = readFileSync(new URL('../skill/references/02-design.md', import.meta.url), 'utf8');
+  const fields = text.split(/^## /m).find((block) => block.startsWith('Required fields'));
+  assert.ok(fields, 'skill/references/02-design.md has no "Required fields" section');
+  const named = new Set([...fields.matchAll(/\*\*([^*]+)\*\*/g)].map((match) => match[1].trim()));
+  const missing = REQUIRED_SECTIONS.design
+    .map((requirement) => requirement.name)
+    .filter((name) => !named.has(name));
+  assert.deepEqual(
+    missing,
+    [],
+    `skill/references/02-design.md does not list these required sections as bolded items: ${missing.join(', ')}`,
+  );
+});
+
 test('every template ships a section for every requirement its phase declares', async () => {
   const { readFileSync } = await import('node:fs');
   const { sections } = await import('../src/lib/markdown.js');
