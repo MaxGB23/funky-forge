@@ -19,11 +19,16 @@ Design is subtraction: the first draft is usually the largest thing that could w
 3. **Data model and retention** — entities, relations, what is deleted and when.
 4. **Auth and permissions** — who can see and change what.
 5. **Integrations** — third-party services, contract owner, failure behavior.
-6. **NFR table** — performance, availability, security, scale; each applies or not applicable
-   with a reason.
+6. **NFR decisions** — performance, availability, security, scale; each applies or not applicable
+   with a reason, laid out in the table format below.
 7. **Risks and mitigations** — risk, impact, mitigation.
 8. **Rejected alternatives** — what was considered and why it lost.
 9. **Stack decision** — the stack, with rationale, or an explicit deferral to the estimate.
+10. **Must-have coverage** — a table mapping every must-have in the brief to a component. The heading
+    is matched by shape, so "Must-haves coverage" and "Must-have to component map" both count.
+11. **Open decisions** — what is still undecided, who decides it, and by when; or one line saying every
+    decision above is closed. A design that hides its open decisions is the failure this field exists to
+    prevent, not a formality: it is the last place to say "we do not know yet" before the price is fixed.
 
 ## Mapping rules
 

@@ -22,6 +22,12 @@ method_version: 1
 
 - <!-- ComponentName — one line of responsibility — must-have it serves -->
 
+## Must-have coverage
+
+| Must-have | Component | Where it is met |
+|---|---|---|
+| <!-- name from the brief --> |  |  |
+
 ## Data model and retention
 
 <!-- Entities, relations, what is deleted and when. -->
@@ -55,6 +61,10 @@ method_version: 1
 ## Stack decision
 
 <!-- The stack with rationale, or an explicit deferral to the estimate. -->
+
+## Open decisions
+
+- <!-- What is still undecided, who decides it, and by when — or "None: every decision above is closed" -->
 
 ## Gate
 
