@@ -52,8 +52,9 @@ when the artifact was written. Never change either by hand.
 | `rejected` | Human declined the phase | No, until rewritten |
 
 An artifact can be `approved` only when every dependency is `approved`. Editing an approved
-artifact revokes its approval and marks every approved dependent `stale`, leaving one that was never
-approved untouched: run `funky-forge stale <phase>`.
+artifact leaves the approval in place with a hash that no longer matches, and `check` reports
+`APPROVED_CONTENT_CHANGED`: run `funky-forge stale <phase>` to revoke it and mark every **approved**
+dependent `stale`, leaving one that was never approved untouched.
 `stale` keeps the content; it only loses approval, so it can be approved again.
 
 ## Commands

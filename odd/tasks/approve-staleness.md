@@ -377,3 +377,36 @@ and becomes a test.
     packed files against 6 entries, exit 0. The judgment-day cap allows two scoped re-judgments for this
     artifact: the closing audit and this round are one each, so a second and final re-judgment over
     these corrections is what comes next, and nothing in this entry is a verdict about itself.
+
+- **L14** — **The second and final scoped re-judgment escalated too, on the delta's account of
+  itself.** `DELTA: STILL-OPEN`, `VERDICT: ESCALATED`, 2 findings; the three corrections it was sent
+  to judge (`JD-A-001`, `JD-A-002`, `JD-A-003`) all hold on this tree.
+  - **`JD-A-004`, MAJOR, fixed.** `L13` claimed the sweep "missed not three surfaces but five, and the
+    two it did not reach are user-visible on the command line". False: at least two more were not on the
+    command line. `skill/references/00-map.md` — shipped, inside the tarball — still said "Editing an
+    approved artifact revokes its approval and marks every approved dependent `stale`", and
+    `src/commands/calc.js:4` still said writing "revokes approval by the hash rule". Both are
+    corrected in this entry's commit. **`L13`'s total is retired rather than corrected**: the number
+    kept being wrong because each round published a count before the next surface was read. What holds
+    is the list, with its owner: this change shipped four prose surfaces that taught the rule
+    (`docs/cli.md`, `skill/SKILL.md`, `skill/references/03-estimate.md`, `skill/references/00-map.md`)
+    and a code header that taught it (`src/commands/calc.js:4`); two more belong to #73 and are
+    user-visible output rather than prose (`src/commands/calc.js:73`, and the test name at
+    `tests/calc.test.js:186`). Seven named, none counted.
+  - **`JD-A-005`, MINOR, fixed.** `L13` said the cap allows two scoped re-judgments and that "the
+    closing audit and this round are one each", which makes the round it invited a third. The correct
+    count: `J3` is the **initial** audit, and the scoped re-judgments are the two that ran after it —
+    both now spent.
+  - **The judgment-day cycle ends here, the only way its rule allows when findings remain after round
+    two: `JUDGMENT: ESCALATED ⚠️`, handed to the maintainer, not answered by the parent.** Two rounds
+    each found a real defect the round before had introduced, and a third round is not permitted. What
+    the escalation means concretely: the code delivers `S1`-`S9` and both gates are green on this tree,
+    and the documentation of the rule this feature implements has now been swept four times with a
+    defect found in three of them — the last one shipped in the skill pack. The item both rounds
+    left unverified is now closed the only way it could be: a mechanical sweep of every occurrence of
+    "revok" under `docs/`, `skill/`, `src/` and `README.md` found one surface still teaching the
+    refuted rule and no other — the caption at `docs/images/diagrams.md:76` — and it is corrected in
+    this entry's commit. The image itself is still unread, and the spec it was drawn from draws
+    EDIT → STALE, so the frame needs regenerating before it may be used to teach the rule.
+  - Measured after this round: `node --test` 334 tests, 334 pass, 0 fail, 0 skipped; `npm run
+    pack:check` 42 packed files against 6 entries, exit 0.

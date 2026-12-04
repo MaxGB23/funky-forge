@@ -1,7 +1,8 @@
 /**
  * `funky-forge calc`: recomputes the estimate from blocks and the rate, and optionally writes the
- * generated table between the `calc` markers. The command never edits frontmatter, so writing on
- * an approved estimate changes the body and revokes approval by the hash rule, not by opinion.
+ * generated table between the `calc` markers. The command never edits frontmatter, so writing on an
+ * approved estimate changes the body, `approved_hash` stops matching, and `check` reports
+ * `APPROVED_CONTENT_CHANGED`. Nothing here revokes the approval: `stale` is the command that does.
  */
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
