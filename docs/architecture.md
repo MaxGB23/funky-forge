@@ -38,7 +38,7 @@ you ──conversation──▶ orchestrator agent
                                                           ▼
                                               you: approve or iterate
                                                           │
-                        approval copies `bodyHash` into `approved_hash`
+                        funky-forge approve problem --by "you"
                                                           ▼
                                         next phase may start
 ```
@@ -63,8 +63,9 @@ Each artifact declares its dependencies in frontmatter, and the matrix is fixed:
 | `proposal.md` | `[problem, design, estimate]` | `gates/4-proposal.md` |
 
 Editing an approved artifact does not silently propagate: the hash no longer matches, `check` fails
-with `APPROVED_CONTENT_CHANGED`, and the orchestrator marks dependents `stale`. The rule is "the
-artifact is the state", never a side file.
+with `APPROVED_CONTENT_CHANGED`, and `funky-forge stale <phase>` revokes the approval and marks every
+**approved** dependent `stale`, leaving one that was never approved byte-identical and reported
+`unchanged`. The rule is "the artifact is the state", never a side file.
 
 ## Who decides what
 
@@ -83,8 +84,12 @@ approve.
 funky-forge/
   bin/funky-forge.js        entry point: exit code only, no logic
   src/cli.js                command table, argument parsing, generated help
-  src/commands/             install, init, check, calc
+  src/commands/             install, init, check, approve, stale, calc
   src/lib/                  parsers, artifact rules, estimate math, cross-checks, gate rules
+  src/lib/evaluate.js       the one evaluation check renders and approve refuses on
+  src/commands/check.js     renders that evaluation; read-only, and the only home of --strict
+  src/commands/approve.js   writes the approval the evaluation allows, then re-verifies the hash
+  src/commands/stale.js     revokes an approval and propagates staleness to every approved dependent
   skill/                    the method pack, copied verbatim by install
     SKILL.md                the only registered skill
     references/             phase contracts, review contract, schemas
@@ -94,8 +99,11 @@ funky-forge/
   rfcs/                     the design record behind the method
 ```
 
-`src/lib` holds no I/O: parsers and rules are pure functions over text and data, which is why the
-tests can exercise them without a filesystem. `src/commands` holds all the effects.
+`src/lib` holds the parsers and the rules. All but one are pure functions over text and data;
+`evaluate.js` is the exception and it only reads: it resolves the paths itself from the `{cwd, phase}`
+it is handed, then reads the phase artifact, the gate report, the approved dependents, and the
+assumptions and estimate the proposal cross-checks need, skipping whatever is absent. It writes
+nothing. `src/commands` holds all the effects.
 
 ## The stack, and why not TypeScript
 
@@ -122,14 +130,18 @@ show for it.
 
 1. **One command only reads.** `check` never writes; there is no `--fix`. A validator that mutates
    state can revoke approvals silently.
-2. **Two writers, both bounded.** `install` writes only inside the target skill directory, replaces a
-   copy that differs only after an answer or `--force`, and touches `AGENTS.md`/`CLAUDE.md` only with
-   `--with-pointer`. `calc --write` rewrites only the region between the calc markers.
+2. **Five writers, all bounded.** `init` writes only inside `.funky-forge/`, and removes no existing
+   gate report. `install` writes only inside the target skill directory, replaces a copy that differs
+   only after an answer or `--force`, and touches `AGENTS.md`/`CLAUDE.md` only with `--with-pointer`.
+   `calc --write` rewrites only the region between the calc markers. `approve` writes the four approval
+   keys over an artifact the evaluation passed. `stale` writes a status and the approval keys: it never
+   touches a body or a gate report.
 3. **The hash is the approval.** `approved_hash` is the SHA-256 of the normalized body, so an edit
    after approval is detectable without trusting anyone's memory.
 4. **One question, and only with a terminal.** `install` reads stdin only when it is a terminal,
    because replacing a copy a human may own is their call. With no terminal it prints a `reason:` and
-   exits `2` instead, so an agent never hangs. `check`, `calc` and `init` never read stdin at all.
+   exits `2` instead, so an agent never hangs. `check`, `calc`, `init`, `approve` and `stale` never
+   read stdin at all.
 5. **Fixed paths.** Phases map to file names that are not configurable, so two projects never
    disagree about where a decision lives.
 

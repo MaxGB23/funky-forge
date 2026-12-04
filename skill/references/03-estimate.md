@@ -77,7 +77,8 @@ separators, unrounded in JSON. Comparisons use a `0.01` tolerance.
 
 `calc --write` regenerates only the region between `<!-- calc:start -->` and `<!-- calc:end -->`.
 Never edit inside the markers by hand. Run `calc --write` before the gate: writing after approval
-changes the body and revokes approval.
+changes the body, so `check` reports `APPROVED_CONTENT_CHANGED` and the approval stands until `stale`
+revokes it.
 
 ## Rate rule
 
