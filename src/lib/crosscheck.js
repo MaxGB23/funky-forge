@@ -91,12 +91,20 @@ export function designCrossChecks({ designBody }) {
   const nfr = findSection(designBody, /^nfr/i);
   const shape = nfr ? tableShapeErrors(nfr.content) : [];
   for (const problem of shape) {
+    if (problem.kind === 'wrapped') {
+      errors.push({
+        code: 'TABLE_ROW_WRAPPED',
+        message: `the NFR table row ${problem.row} continues on the next line, so the rest of that cell is read as prose: keep every row on one line`,
+      });
+      continue;
+    }
     errors.push({
       code: 'TABLE_ROW_SHAPE',
       message: `the NFR table row ${problem.row} has ${problem.cells} cell${problem.cells === 1 ? '' : 's'} and the header has ${problem.expected}: a cell wrapped over two lines is the usual cause, keep every row on one line`,
     });
   }
-  const nfrRows = nfr ? Math.max(0, tableRows(nfr.content).length - 1 - shape.length) : 0;
+  const short = shape.filter((problem) => problem.kind === 'short').length;
+  const nfrRows = nfr ? Math.max(0, tableRows(nfr.content).length - 1 - short) : 0;
   if (nfrRows < 3) {
     errors.push({ code: 'NFR_INCOMPLETE', message: `the NFR section needs at least three decisions in its table, found ${nfrRows}` });
   }

@@ -176,3 +176,56 @@ test('an NFR row with fewer cells than its header is refused, and does not count
   assert.ok(incomplete, 'a wrapped row must not be counted as a decision');
   assert.match(incomplete.message, /found 2\b/);
 });
+
+test('a wrap of the last cell is refused too, though it keeps the header width', () => {
+  const body = `# Design
+
+## Components and responsibilities
+
+- **Catalogue** — owns the item register
+
+## Must-have to component map
+
+| Must-have | Component |
+|---|---|
+| checkout | Catalogue |
+
+## NFR decisions
+
+| NFR | Applies | How it is met | Not applicable because |
+|---|---|---|---|
+| Performance | yes | one server | |
+| Availability | yes | daily backup | |
+| Security | yes | TLS and HSTS, and
+  session cookies |
+`;
+  const { errors } = designCrossChecks({ designBody: body });
+  const wrapped = errors.filter((error) => error.code === 'TABLE_ROW_WRAPPED');
+  assert.equal(wrapped.length, 1, `expected one TABLE_ROW_WRAPPED, got ${JSON.stringify(errors.map((e) => e.code))}`);
+  assert.match(wrapped[0].message, /row 3\b/);
+});
+
+test('a pipe inside a code span is content, not a cell separator', () => {
+  const body = `# Design
+
+## Components and responsibilities
+
+- **Catalogue** — owns the item register
+
+## Must-have to component map
+
+| Must-have | Component |
+|---|---|
+| checkout | Catalogue |
+
+## NFR decisions
+
+| NFR | Applies | How it is met | Not applicable because |
+|---|---|---|---|
+| Performance | yes | \`--target <agents\|claude>\` | |
+| Availability | yes | daily backup | |
+| Security | yes | TLS and HSTS | |
+`;
+  const { errors } = designCrossChecks({ designBody: body });
+  assert.deepEqual(errors.map((error) => error.code), [], 'an escaped pipe must not be counted as a cell boundary');
+});
