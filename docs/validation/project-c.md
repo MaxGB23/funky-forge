@@ -10,7 +10,7 @@ The method survives being run by its own tool: every gate was passed by a comman
 `funky-forge approve`, every revocation by `funky-forge stale`, and the one change request that arrived after an
 approval was propagated, re-gated and re-approved without anything being edited by hand.
 
-It also establishes the limit. **None of the twelve material findings below was detected by `check`.** Every one
+It also establishes the limit. **None of the findings this page records was detected by `check`.** Every one
 came from an independent reviewer reading the artifact. The tool certifies shape, arithmetic and the hash; it
 does not read for truth.
 
@@ -39,6 +39,9 @@ Run in a scratch project outside the repository, created with `funky-forge init 
 The change request was exercised twice: once as the client's new must-have, and once when the client-facing
 review found a defect in the approved design (a morning with one driver absent stopped the whole day).
 
+Abridged: the real output prints one `would write:` line per artifact, a `dry-run` line, and the
+`N error(s)` count after the errors.
+
 ```text
 $ funky-forge stale design --dry-run
   would write: design.md (draft) · estimate.md (stale)
@@ -55,12 +58,15 @@ until the dependency was approved again. That path worked on every attempt.
 
 ## Failures, recorded as findings
 
-1. **`check` does not bind the gate report to the artifact hash.** After editing an approved brief, `check
-   problem` returned `ok` in 0.2 seconds against a `gates/1-problem.md` that described the previous body. The
-   approval is hash-bound; the review that justifies it is not. This is the most consequential finding of the
-   run and it is not a documentation defect.
-2. **`check design` requires a section its own contract does not list.** It fails with `MISSING_FIELD` for
-   "Open decisions", which `skill/references/02-design.md` never mentions among its nine required fields.
+1. **`check` does not bind the gate report to the artifact hash.** A draft artifact whose gate report
+   describes an older body still passes: `check problem` returned `ok` in 0.2 seconds against a
+   `gates/1-problem.md` written for a previous body. An approved artifact is caught by
+   `APPROVED_CONTENT_CHANGED`; the review that justifies it never is. This is the most consequential finding of
+   the run and it is not a documentation defect.
+2. **`check design` requires a section two of its contracts disagree about.** It fails with
+   `MISSING_FIELD` for "Open decisions". `docs/artifacts.md:97` lists it; `skill/references/02-design.md` lists
+   nine fields and never mentions it, and neither does `skill/templates/design.md`. The checker agrees with the
+   page a user does not read.
 3. **The NFR table is certified without being read.** Rows are counted by lines starting with `|`, so a cell
    wrapped across two lines produces a row the gate counts and never parses. Two rows passed the check and
    rendered truncated.
@@ -68,7 +74,7 @@ until the dependency was approved again. That path worked on every attempt.
    whose multi-line patterns had not matched; `check` stayed green and only the independent reviewer found that
    the metric still said three hours against a cost of six. The method has no defence against this except the
    reviewer, and that is worth knowing.
-5. **Fifteen review runs were needed to converge a one-page brief**, against four for the design. The brief is
+5. **Sixteen review runs were needed to converge a one-page brief**, against nine for the design. The brief is
    prose about a product that does not exist yet; every sentence is checkable only against another sentence.
 6. **A correction that duplicates a paragraph passes `check`.** A partial edit left a duplicated TCO paragraph
    and a duplicated pair of exclusions; the tool accepted them, and the reviewer counted them.
@@ -77,14 +83,14 @@ until the dependency was approved again. That path worked on every attempt.
 
 ## The §17 table, carried
 
-Seven rows keep §17's wording so the three pages compare. Three rows assumed the CLI is absent and could not be
-answered by this run; they are replaced, and the replacement is listed under `Departures`.
+Seven rows keep §17's wording so the three pages compare. One row could not be answered by this run; it is
+replaced by three measures, and the replacement is listed under `Departures`.
 
 | Metric | Target | This run |
 |---|---|---|
 | Phases skipped | 0 | **0** |
-| Gate findings that were material | At least 1 per project | **12** across four phases |
-| Gate findings that were noise | Less than half | **0 of 12** — every finding named a sentence that was false or unreadable |
+| Gate findings that were material | At least 1 per project | **22** across the four terminal reviews |
+| Gate findings that were noise | Less than half | **0 of 22** — every finding named the sentence it changed |
 | User can explain the price in two minutes | Yes | **Yes**, once the price was printed as three summable lines; **no** before that, when 138.5 hours at 500 did not produce 108,030 |
 | Artifacts consistent after changes | Yes | **Yes at the end, not during**: three corrections never reached the file, and one duplicated a paragraph. Only the reviewer noticed |
 | Skill loaded correctly in two harnesses | Yes | **Not verified** — one harness, one session |
@@ -93,13 +99,14 @@ answered by this run; they are replaced, and the replacement is listed under `De
 
 ### Departures
 
-§17 was written for a run with no CLI at all: its target column says "the method must stand with no CLI at
-all", and three of its rows assume nothing can be checked by machine. Those three are replaced by rows this run
-can answer. The RFC is corrected by a dated `## Errata`, not rewritten.
+§17 was written for a run with no CLI at all: its step 3 says "The method must stand with no CLI at
+all: do not use `funky-cli` or `funky pipeline`." Of its eight rows, one asks for a second harness this run did
+not have. That row is replaced by three measures this run can carry. The RFC is corrected by a dated `## Errata`,
+not rewritten.
 
 | Departed row | Replaced by | Result |
 |---|---|---|
-| "Skill loaded correctly in two harnesses" | `check` refusals a reviewer had to work around | **One**: `MISSING_FIELD` for a section the design contract does not list |
+| "Skill loaded correctly in two harnesses" | `check` refusals a reviewer had to work around | **One**: `MISSING_FIELD` for a section two contracts disagree about |
 | (as above) | Hand edits to `.funky-forge/` | **None.** Every write was a command |
 | (as above) | Commands that could not run without a flag the method does not document | **None**, and one command did something the method does not describe: `check` passing on a stale gate report |
 
@@ -110,7 +117,7 @@ independent reviews** for a five-week engagement whose whole product is four doc
 phase gets an independent review and does not say how many, and this run answers that question with a number it
 had to discover by doing it.
 
-The pattern is regular and worth recording: **the first fix is rarely the last**. Ten of the twelve material
+The pattern is regular and worth recording: **the first fix is rarely the last**. Most of the twenty-two
 findings were in sentences written to correct an earlier finding, and each phase's last two rounds priced
 sentences, not features.
 

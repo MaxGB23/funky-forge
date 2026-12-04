@@ -63,13 +63,14 @@ premise in S2 is mandatory.
 | ID | Spec | Route | State |
 |---|---|---|---|
 | T1 | S8 | Open issue #72 with what and why | done — [#72](https://github.com/MaxGB23/funky-forge/issues/72), `type:docs` |
-| T2 | S7 | Scratch project outside the repository: `funky-forge init` in a temporary directory, empty of this repository's content | not started |
-| T3 | S2, S3 | Phase 1 (`problem`) drafted, `check problem` passing, blind reviewer, gate report written | not started |
-| T4 | S2, S3 | Phase 2 (`design`) drafted, `approve problem`, `check design` passing, blind reviewer | not started |
-| T5 | S2 | The change request arrives: `stale` on the changed artifact, `check` refusing the dependents, re-gate, re-approve. Every command and its exact output recorded | not started |
-| T6 | S2, S3 | Phase 3 (`estimate`) and phase 4 (`proposal`), each checked and reviewed | not started |
-| T7 | S1, S4, S5 | Write `docs/validation/project-c.md`: the page's claim first, §17's table with the `Departures` heading, the phase-by-phase table, failures and `not verified` rows | not started |
-| T8 | S4 | If §17's plan needs correcting for a CLI-carrying run, add the dated `## Errata` to the RFC — never rewrite it | not started |
+| T2 | S7 | Scratch project outside the repository: `funky-forge init` in a temporary directory, empty of this repository's content | done — `$TEMP/project-c`, path verified |
+| T3 | S2, S3 | Phase 1 (`problem`) drafted, `check problem` passing, blind reviewer, gate report written | done — 16 review runs, approved `ff46d897` |
+| T4 | S2, S3 | Phase 2 (`design`) drafted, `approve problem`, `check design` passing, blind reviewer | done — 9 review runs, approved `59d71918` |
+| T5 | S2 | The change request arrives: `stale` on the changed artifact, `check` refusing the dependents, re-gate, re-approve. Every command and its exact output recorded | done — twice: the client's must-have, then the absent-driver rule found by the client-facing review |
+| T6 | S2, S3 | Phase 3 (`estimate`) and phase 4 (`proposal`), each checked and reviewed | done — 5 and 4 review runs; `cab07c1c`, `fdcaa352` |
+| T7 | S1, S4, S5 | Write `docs/validation/project-c.md`: the page's claim first, §17's table with the `Departures` heading, the phase-by-phase table, failures and `not verified` rows | done — commit `c60c87c`, PR #81 |
+| T8 | S4 | If §17's plan needs correcting for a CLI-carrying run, add the dated `## Errata` to the RFC — never rewrite it | done — errata dated 2026-12-04, §17 |
+| J1 | S1, S5 | Judgment: an independent claim audit of the written page, read-only and blind, testing every number and every CLI defect against the code | done — `PASS_WITH_FINDINGS`, 8 findings, all corrected in `6a7b2e5` |
 
 ## Blocked
 
@@ -107,3 +108,27 @@ resume by having the author review the author's work and publishing the result a
   that revise it are not there yet. The run follows issue #71 into `main`, or happens on a branch that
   carries it — in that order, because a validation of commands that are not merged is a validation of
   nothing a user can run.
+
+- **J1** — Claim audit of `docs/validation/project-c.md` at `c60c87c`, blind and read-only, on
+  `jd-judge-a`. **JUDGMENT: PASS_WITH_FINDINGS**, 8 findings, 5 of them warnings about statements the page
+  made and could not support. Nothing about the run itself was refuted; what broke was the page's arithmetic
+  and three of its characterisations:
+
+  - The page said "fifteen review runs" in one place and sixteen in three others, and "twelve material
+    findings" against a phase table that adds to twenty-two and a failures list of seven. The table now reports
+    the twenty-two the terminal reviews returned.
+  - "After editing an approved brief, `check problem` returned `ok`" cannot happen: an approved artifact is
+    caught by `APPROVED_CONTENT_CHANGED`. The defect is real but narrower — a **draft** artifact re-passes
+    against a gate report written for an older body.
+  - "`check design` requires a section its own contract does not list" was too strong: `docs/artifacts.md:97`
+    does list it. What is true is that the reference and the template do not, so two contracts disagree.
+  - The `Departures` table claimed three rows of §17 were replaced; §17 has eight rows and exactly one asks
+    for machine-checkable evidence. One row is replaced by three measures.
+  - The transcript was presented as verbatim and was merged and shortened; it is now marked abridged.
+
+  The judge also found `README.md` still describing "two complete projects" in two places, and confirmed the
+  page is outside the reachability test because that test reads `README.md` at the root and only for top-level
+  `docs/*.md`. Both README lines now name the third run.
+
+  Recorded because it is the point of the strategy: the tool checked nothing here, and the page was **already
+  merged-shaped** when it went to the judge. A page that reports on a run needs a judge more than a run does.
