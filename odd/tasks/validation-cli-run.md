@@ -70,7 +70,7 @@ premise in S2 is mandatory.
 | T6 | S2, S3 | Phase 3 (`estimate`) and phase 4 (`proposal`), each checked and reviewed | done — 5 and 4 review runs; `cab07c1c`, `fdcaa352` |
 | T7 | S1, S4, S5 | Write `docs/validation/project-c.md`: the page's claim first, §17's table with the `Departures` heading, the phase-by-phase table, failures and `not verified` rows | done — commit `c60c87c`, PR #81 |
 | T8 | S4 | If §17's plan needs correcting for a CLI-carrying run, add the dated `## Errata` to the RFC — never rewrite it | done — errata dated 2026-12-04, §17 |
-| J1 | S1, S5 | Judgment: an independent claim audit of the written page, read-only and blind, testing every number and every CLI defect against the code | done — `PASS_WITH_FINDINGS`, 8 findings, all corrected in `6a7b2e5` |
+| J1 | S1, S5 | Judgment: an independent claim audit of the written page, read-only and blind, testing every number and every CLI defect against the code | done — `PASS_WITH_FINDINGS`, 8 findings, all corrected in `a111af3` |
 
 ## Blocked
 
@@ -110,7 +110,7 @@ resume by having the author review the author's work and publishing the result a
   nothing a user can run.
 
 - **J1** — Claim audit of `docs/validation/project-c.md` at `c60c87c`, blind and read-only, on
-  `jd-judge-a`. **JUDGMENT: PASS_WITH_FINDINGS**, 8 findings, 5 of them warnings about statements the page
+  `jd-judge-a`. **JUDGMENT: PASS_WITH_FINDINGS**, 8 findings, 6 of them warnings about statements the page
   made and could not support. Nothing about the run itself was refuted; what broke was the page's arithmetic
   and three of its characterisations:
 
