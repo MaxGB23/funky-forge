@@ -84,7 +84,7 @@ enforced in review, and this page says so instead of pretending a gate exists.
 The suite's weakest assertions, named, not hidden:
 
 - Eight assertions pin a `typeof` shape rather than a behaviour: `tests/ci.test.js:185,207,208,213,216`
-  (five, on parsed issue-form fields — the shape *is* the contract there),
+  (five, on parsed issue-form and workflow fields — the shape *is* the contract there),
   `tests/open-pr.test.js:763,773` (two, on option defaults), and
   `tests/pack-guard.test.js:96` (one, on a script's presence). Each is admissible for its
   own contract; none of them may be the *only* witness of a behaviour.

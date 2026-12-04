@@ -342,3 +342,38 @@ and becomes a test.
     `npm run pack:check` 42 packed files against 6 entries, exit 0.
   - **`S10` remains open by the repository's own rule**: issue #71 carries `type:feature` and no
     `status:approved`, so this branch is reviewable and not mergeable until a maintainer labels it.
+
+- **L13** — **The scoped re-audit of `L12`'s corrections escalated, and it was right to.** Same judge,
+  `SINGLE`, scope `06e52396..68f5f75` and nothing else: `DELTA: STILL-OPEN`, `VERDICT: ESCALATED`, 3
+  findings. Every number in the delta checked out in its own runs — 2152/185 over 22 files at
+  `06e52396`, 32/14 over 8 for the two corrective commits, tree `8abb6f7aa0c92c…640d74`, the corrected
+  blob `5cfb6bc5…3ff1b5` against `b8a82fd`'s `e638f465…da84ca10`, the 83/162-line freezes, 6034/333 at
+  the freeze against 6040/334 after, 26 test files, `node --test` 334/334/0/0 and `pack:check` 42
+  against 6 with exit 0 — and the four rewritten claim groups are true of the code. What it found is
+  what a scoped round exists to find: corrections that introduced their own defects.
+  - **`JD-A-001`, MAJOR, fixed.** The recomputed list in `docs/testing.md` picked five real `typeof`
+    lines, but `tests/ci.test.js:185` is the macOS job-name assertion — a parsed **workflow**, not an
+    issue form. Only `:207,208,213,216` are issue-form fields. The parenthetical was the unchanged
+    neighbour of a line I rewrote, which is how a correction leaves a family half-fixed: it now says
+    "issue-form and workflow fields", and the count of eight still holds.
+  - **`JD-A-002`, MINOR, fixed.** `docs/architecture.md` said `evaluate.js` reads "the artifact a
+    command hands it". Nothing hands it an artifact: both callers pass `{cwd, phase}`
+    (`src/commands/check.js:32`, `src/commands/approve.js:41`) and the module resolves every path
+    itself, reading the phase artifact, the gate report, the approved dependents and the
+    assumptions/estimate pair. The corrected sentence says that, and keeps the half that was true: it
+    writes nothing.
+  - **`JD-A-003`, MINOR, and the important one: the correction contradicted the command's own output.**
+    `src/commands/calc.js:73` still prints "the estimate was approved; the body changed, so approval is
+    revoked until it is re-gated", and `tests/calc.test.js:186` is named "writing on an approved
+    estimate reports the revoked approval" — while the state stays `approved` with a mismatched hash,
+    which is what this change established and what `stale` exists to revoke. **This also corrects
+    `L12`'s count**: the "taught everywhere it is stated" sweep missed not three surfaces but five, and
+    the two it did not reach are user-visible on the command line. `calc` is not this issue's command —
+    `#73` owns the behaviour and therefore the message — so the page stops pretending they agree:
+    `docs/cli.md` now states the mismatch and names `#73` in the row. The same claim survives in the
+    caption at `docs/images/diagrams.md:76` ("why an edit revokes an approval"); whether the image
+    shows it is still unverified, as the audit reported.
+  - After this round: `node --test` 334 tests, 334 pass, 0 fail, 0 skipped; `npm run pack:check` 42
+    packed files against 6 entries, exit 0. The judgment-day cap allows two scoped re-judgments for this
+    artifact: the closing audit and this round are one each, so a second and final re-judgment over
+    these corrections is what comes next, and nothing in this entry is a verdict about itself.

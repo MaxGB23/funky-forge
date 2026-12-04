@@ -100,8 +100,9 @@ funky-forge/
 ```
 
 `src/lib` holds the parsers and the rules. All but one are pure functions over text and data;
-`evaluate.js` is the exception and it only reads: `existsSync` and `readFileSync` against the artifact
-a command hands it, so that `check` and `approve` apply one rule set instead of two. It writes
+`evaluate.js` is the exception and it only reads: it resolves the paths itself from the `{cwd, phase}`
+it is handed, then reads the phase artifact, the gate report, the approved dependents, and the
+assumptions and estimate the proposal cross-checks need, skipping whatever is absent. It writes
 nothing. `src/commands` holds all the effects.
 
 ## The stack, and why not TypeScript
