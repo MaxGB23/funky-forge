@@ -195,7 +195,7 @@ from the rendered value by more than `0.01`. Missing markers are `CALC_MARKERS_M
 
 | Phase | Rule |
 |---|---|
-| `design` | Every component in coverage must exist in the components list (`UNDEFINED_COMPONENT`); every component must be covered or appear as `- <name> - rejected because …` (`MISSING_MAPPING`); the NFR table needs at least three decisions (`NFR_INCOMPLETE`), and a row whose cells do not match its header is refused rather than counted (`TABLE_ROW_SHAPE`) |
+| `design` | Every component in coverage must exist in the components list (`UNDEFINED_COMPONENT`); every component must be covered or appear as `- <name> - rejected because …` (`MISSING_MAPPING`); the NFR table needs at least three decisions (`NFR_INCOMPLETE`), a row whose cells do not match its header is refused rather than counted (`TABLE_ROW_SHAPE`), and a line that continues a row instead of starting with a pipe is refused too (`TABLE_ROW_WRAPPED`) |
 | `estimate` | Every design component must be named in the estimate (`COMPONENT_NOT_ESTIMATED`); a component named only under an optional heading is a warning (`COMPONENT_ONLY_OPTIONAL`) |
 | `proposal` | The proposal must state the estimate price (`PRICE_MISMATCH`); scope correspondence is the reviewer's job |
 

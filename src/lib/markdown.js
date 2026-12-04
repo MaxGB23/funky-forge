@@ -186,7 +186,9 @@ export function tableShapeErrors(content) {
       continue;
     }
     if (!trimmed.startsWith('|')) {
-      if (afterRow && !BLOCK_START.test(trimmed)) problems.push({ kind: 'wrapped', row });
+      // A continuation closes with the pipe it did not open: that is the shape a wrapped cell leaves, and
+      // a paragraph that merely follows a table does not have it.
+      if (afterRow && !BLOCK_START.test(trimmed) && trimmed.endsWith('|')) problems.push({ kind: 'wrapped', row });
       expected = null;
       row = 0;
       afterRow = false;
@@ -194,7 +196,10 @@ export function tableShapeErrors(content) {
     }
     const cells = splitCells(trimmed);
     afterRow = true;
-    if (cells.length > 0 && cells.every((cell) => /^:?-{3,}:?$/.test(cell))) continue;
+    if (cells.length > 0 && cells.every((cell) => /^:?-{3,}:?$/.test(cell))) {
+      if (expected !== null && cells.length !== expected) problems.push({ kind: 'short', row: 0, cells: cells.length, expected });
+      continue;
+    }
     if (expected === null) {
       expected = cells.length;
       continue;
