@@ -2,7 +2,7 @@
 
 This page is the policy a reviewer applies and a contributor can read before writing a test.
 Every rule below is stated **true of this suite as it stands**, measured at the commit that
-carries this page — 24 test files, 4968 lines, 292 tests, `fail 0`, `skipped 0` on a green
+carries this page — 26 test files, 6040 lines, 334 tests, `fail 0`, `skipped 0` on a green
 run of `node --test`.
 Where the suite violates a rule, the violation is named in [Debt](#debt-not-precedent) with a
 `path:line`, as debt, not precedent.
@@ -27,7 +27,7 @@ A test is owed when something a caller can observe moves: a new exit code or mes
 changed flag, a different artifact written, a gate that now blocks, a packed file set that
 changed. The test asserts the observable — the exit code and the printed bytes, the tree
 after the command — not the internals that produced them. `src/lib/` modules are pinned
-through their exports, which is their public surface: 13 of the 24 test files import from
+through their exports, which is their public surface: 15 of the 26 test files import from
 `src/lib/`, the code commands and scripts reuse.
 
 ## When a test is not required
@@ -46,9 +46,14 @@ closes the defect, not as a ritual apology.
 3. **It asserts every observable effect.** Exit code, printed bytes when bytes are the
    subject, tree state when a command writes. A rule's own file asserts the verdict *and*
    the message.
-4. **It is deterministic.** Measured: zero files under `tests/` or `src/` use a clock, a
-   calendar date, or a random draw (`grep -rlE "Date\.now|new Date\(|Math\.random" tests/ src/`
-   returns nothing). Where behaviour needs time, the time is passed in.
+4. **It is deterministic.** Measured: no test draws a random number and none depends on the current
+   time (`grep -rlE "Date\.now|new Date\(|Math\.random" tests/ src/` returns exactly
+   `src/commands/approve.js` and `tests/approve.test.js`). Those two are the same clock seen from both
+   ends: the shipped command defaults `now` to `() => new Date()`, so it writes a real date, and every
+   test hands it a **fixed instant passed in** instead — `2026-03-01T12:00:00Z` — so no outcome moves
+   with the day it runs. Where behaviour needs time, the time is passed in. The one test that computes
+   `new Date(instant)` does so to print what a *local*-date implementation would say, which is how the
+   UTC assertion can fail.
 5. **It is named for the contract**, so a red name says which promise broke without opening
    the file.
 
@@ -78,9 +83,9 @@ enforced in review, and this page says so instead of pretending a gate exists.
 
 The suite's weakest assertions, named, not hidden:
 
-- Eight assertions pin a `typeof` shape rather than a behaviour: `tests/ci.test.js:143-152`
-  (five, on parsed issue-form fields — the shape *is* the contract there),
-  `tests/open-pr.test.js:735,745` (two, on option defaults), and
+- Eight assertions pin a `typeof` shape rather than a behaviour: `tests/ci.test.js:185,207,208,213,216`
+  (five, on parsed issue-form and workflow fields — the shape *is* the contract there),
+  `tests/open-pr.test.js:763,773` (two, on option defaults), and
   `tests/pack-guard.test.js:96` (one, on a script's presence). Each is admissible for its
   own contract; none of them may be the *only* witness of a behaviour.
 - `tests/docs.test.js` did not read `AGENTS.md`, so the paths map had no forcing function.
