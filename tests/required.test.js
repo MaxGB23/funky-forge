@@ -16,3 +16,19 @@ test('the must-have coverage section accepts the plural form the brief itself us
   assert.equal(match('Must-haves to component map'), true);
   assert.equal(match('Must-have to component map'), true);
 });
+
+test('every template ships a section for every requirement its phase declares', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { sections } = await import('../src/lib/markdown.js');
+  const templates = { problem: 'brief.md', design: 'design.md', estimate: 'estimate.md', proposal: 'proposal.md' };
+  for (const [phase, name] of Object.entries(templates)) {
+    const text = readFileSync(new URL(`../skill/templates/${name}`, import.meta.url), 'utf8');
+    const headings = sections(text).map((entry) => entry.title);
+    for (const requirement of REQUIRED_SECTIONS[phase]) {
+      assert.ok(
+        headings.some((title) => requirement.match(title)),
+        `skill/templates/${name} has no heading for the required section "${requirement.name}"`,
+      );
+    }
+  }
+});
