@@ -1524,8 +1524,9 @@ at all: do not use `funky-cli` or `funky pipeline`." Projects A and B were run t
 `check: manual` on every page.
 
 A third run was made through the tool instead: `docs/validation/project-c.md`, with issue #72. It does not
-supersede A or B — it answers a different question — and three of §17's rows cannot be answered by it because
-they assume nothing can be checked by machine:
+supersede A or B — it answers a different question — and one of §17's eight rows cannot be answered by it: the
+one that asks for a second harness, which this run did not have. That row is replaced by three measures the run
+can carry:
 
 - "Skill loaded correctly in two harnesses" is replaced by the count of `check` refusals a reviewer had to work
   around, the count of hand edits to `.funky-forge/`, and the count of commands that could not run without a
