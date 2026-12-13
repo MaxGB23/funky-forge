@@ -69,6 +69,7 @@ hand. A mismatch while `approved` is `APPROVED_CONTENT_CHANGED`.
 | `date` | date string | `YYYY-MM-DD` |
 | `findings` | integer | must equal the number of finding headings |
 | `not_verified` | list of strings | may be empty, must be present |
+| `artifact_hash` | string | `sha256:<64 lowercase hex>` of the body the latest round reviewed; absent is `GATE_REPORT_UNBOUND` (warning), a different body is `GATE_REPORT_STALE` |
 | `accepted_risks` | list | see below |
 
 Finding headings are mandatory and parseable:

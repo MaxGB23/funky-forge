@@ -133,8 +133,9 @@ function documentOf(phase, { status = 'draft', body = BODY[phase], approved } = 
   return `${frontmatter({ phase, status, approved })}\n\n# ${phase}\n\n${body}`;
 }
 
-function gateReport(phase = 'problem', verdict = 'PASS') {
-  return `---\nphase: ${phase}\nverdict: ${verdict}\ndepth: light\nescalation_reason: null\nreviewer: product\ndate: 2026-10-01\nfindings: 0\nnot_verified: []\naccepted_risks: []\n---\n`;
+function gateReport(phase = 'problem', verdict = 'PASS', artifactHash = null) {
+  const binding = artifactHash === null ? '' : `artifact_hash: ${artifactHash}\n`;
+  return `---\nphase: ${phase}\nverdict: ${verdict}\ndepth: light\nescalation_reason: null\nreviewer: product\ndate: 2026-10-01\nfindings: 0\nnot_verified: []\naccepted_risks: []\n${binding}---\n`;
 }
 
 const FILE = { problem: 'brief.md', design: 'design.md', estimate: 'estimate.md', proposal: 'proposal.md' };
@@ -147,9 +148,22 @@ const GATE = { problem: '1-problem', design: '2-design', estimate: '3-estimate',
 async function project({ files = {}, gates = ['1-problem'] } = {}) {
   const dir = await mkdtemp(join(tmpdir(), 'ff-approve-'));
   await mkdir(join(dir, '.funky-forge/gates'), { recursive: true });
-  await writeFile(join(dir, '.funky-forge/brief.md'), files.brief ?? documentOf('problem'), 'utf8');
+  const brief = files.brief ?? documentOf('problem');
+  await writeFile(join(dir, '.funky-forge/brief.md'), brief, 'utf8');
   for (const gate of gates) {
-    await writeFile(join(dir, '.funky-forge/gates', `${gate}.md`), gateReport(gate.split('-').slice(1).join('-')), 'utf8');
+    const name = gate.split('-').slice(1).join('-');
+    // The gate is bound to the body this project writes for its phase, as a real review would be.
+    const reviewed = name === 'problem' ? brief : files[name];
+    let binding = null;
+    if (typeof reviewed === 'string') {
+      try {
+        binding = bodyHash(readDocument(reviewed));
+      } catch {
+        // A fixture whose frontmatter is unreadable cannot be hashed; that case never reaches the gate.
+        binding = null;
+      }
+    }
+    await writeFile(join(dir, '.funky-forge/gates', `${gate}.md`), gateReport(name, 'PASS', binding), 'utf8');
   }
   for (const [name, text] of Object.entries(files)) {
     if (name === 'brief' || text === null) continue;
@@ -435,7 +449,7 @@ test('a missing gate report is refused and the file is left byte-identical', asy
 
 test('a malformed gate report is refused and the file is left byte-identical', async () => {
   const dir = await project({ gates: [] });
-  await writeFile(join(dir, '.funky-forge/gates/1-problem.md'), gateReport('problem', 'NOPE'), 'utf8');
+  await writeFile(join(dir, '.funky-forge/gates/1-problem.md'), gateReport('problem', 'NOPE', bodyHash(readDocument(documentOf('problem')))), 'utf8');
   const before = await artifactText(dir);
 
   const result = run(dir, { flags: { by: 'the client' } });
@@ -578,6 +592,29 @@ test('an approved artifact whose hash no longer matches is approvable: re-approv
   await rm(dir, { recursive: true, force: true });
 });
 
+test('an artifact whose gate report names another body is not approvable: GATE_REPORT_STALE is not cleared by approval', async () => {
+  const dir = await project();
+  const before = await artifactText(dir);
+  // A well-formed fingerprint of a body this artifact never had: the report reviewed something else.
+  await writeFile(join(dir, '.funky-forge/gates/1-problem.md'), gateReport('problem', 'PASS', ZERO_HASH), 'utf8');
+
+  const result = run(dir, { flags: { by: 'the client' } });
+
+  assert.equal(result.code, 1);
+  assert.equal(
+    result.out,
+    ['funky-forge approve - problem', '  error: APPROVAL_GATE_FAILED: the artifact did not pass the gate: GATE_REPORT_STALE', '1 error(s)', ''].join('\n'),
+  );
+  assert.match(
+    result.err,
+    /^ {2}GATE_REPORT_STALE: \.funky-forge\/gates\/1-problem\.md: artifact_hash is sha256:0{64} but the body now hashes to sha256:[0-9a-f]{64};/m,
+  );
+  // Nothing was written: approval is the last resort, not a way past a report of another body.
+  assert.equal(await artifactText(dir), before);
+
+  await rm(dir, { recursive: true, force: true });
+});
+
 test('a rejected artifact is refused as STATUS_NOT_APPROVABLE, and --force does not change it', async () => {
   const document = documentOf('problem', { status: 'rejected' });
   const dir = await project({ files: { brief: document } });
@@ -624,4 +661,15 @@ test('approved_at is the UTC date even where the local calendar has already roll
   assert.deepEqual(JSON.parse(child.stdout), { local: '2026-3-2', approvedAt: '2026-03-01' });
 
   await rm(dir, { recursive: true, force: true });
+});
+
+test('a gate report with no artifact_hash is approvable, so a legacy project is not locked out', async () => {
+  // No gate is written by the helper: it would bind the report to the body, and the state under test is the
+  // report that carries no fingerprint at all.
+  const dir = await project({ gates: [] });
+  await writeFile(join(dir, '.funky-forge/gates/1-problem.md'), gateReport('problem', 'PASS', null), 'utf8');
+  const result = run(dir, { flags: { by: 'the client' } });
+  assert.equal(result.code, 0, result.stderr);
+  assert.match(await artifactText(dir), /status: approved/);
+  // Both `check` and `approve` render the warning; what the test proves is that neither blocks on it.
 });

@@ -3,8 +3,9 @@ import test from 'node:test';
 
 import { parseGateReport, validateGateReport } from '../src/lib/gate.js';
 
-function report({ phase = 'design', verdict = 'PASS', depth = 'deep', reviewer = 'design', findings = 1, notVerified = '[]', accepted = '[]', headings = '### F1 - Severity: medium - Something\n' } = {}) {
+function report({ phase = 'design', verdict = 'PASS', depth = 'deep', reviewer = 'design', findings = 1, notVerified = '[]', accepted = '[]', artifactHash = `sha256:${'a'.repeat(64)}`, headings = '### F1 - Severity: medium - Something\n' } = {}) {
   const acceptedBlock = accepted === '[]' ? 'accepted_risks: []' : `accepted_risks:\n${accepted}`;
+  const binding = artifactHash === null ? '' : `artifact_hash: ${artifactHash}\n`;
   return `---
 phase: ${phase}
 verdict: ${verdict}
@@ -15,7 +16,7 @@ date: 2026-10-02
 findings: ${findings}
 not_verified: ${notVerified}
 ${acceptedBlock}
----
+${binding}---
 
 ${headings}`;
 }
@@ -76,6 +77,27 @@ test('round-scoped ids keep two rounds apart', () => {
   const accepted = `  - finding: R3-F1\n    severity: high\n    reason: fixed differently\n    accepted_by: the client\n    date: 2026-10-02\n`;
   const result = validate(report({ verdict: 'PASS_WITH_RISKS', findings: 2, headings, accepted }));
   assert.deepEqual(result.errors, []);
+});
+
+test('a report without artifact_hash warns that it is unbound, and still passes', () => {
+  const result = validate(report({ artifactHash: null }));
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(result.warnings.map((warning) => warning.code), ['GATE_REPORT_UNBOUND']);
+  const message = result.warnings[0].message;
+  assert.match(message, /artifact_hash/);
+  assert.match(message, /0\.3\.0/);
+  assert.match(message, /next review/);
+  assert.doesNotMatch(message, /sha256:/, 'the warning must not hand the user a hash to paste');
+});
+
+test('an artifact_hash that is not a hash is malformed, not stale', () => {
+  const result = validate(report({ artifactHash: 'sha256:ABC' }));
+  assert.deepEqual(result.errors.map((error) => error.code), ['GATE_REPORT_MALFORMED']);
+  const message = result.errors[0].message;
+  assert.match(message, /artifact_hash/);
+  assert.match(message, /sha256:ABC/, 'the message quotes the value the report carries');
+  assert.doesNotMatch(message, /sha256:[0-9a-f]{64}/, 'the message must not supply a correct hash to paste');
+  assert.deepEqual(result.warnings, []);
 });
 
 test('not_verified must be present even when empty', () => {

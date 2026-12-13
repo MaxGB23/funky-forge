@@ -137,6 +137,25 @@ test('no document names a version the manifest does not own', () => {
   }
 });
 
+/// The install captures in the CLI reference are the only place a reader sees the version the binary
+/// ships, so they are a second copy of a fact `package.json` owns. A pack can then ship one version while
+/// its manual prints another, one release behind by construction. Each capture is located by its own
+/// shape, so deleting or rewording one fails here instead of passing silently.
+
+test('every version the CLI reference prints is the version the manifest ships', () => {
+  const version = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
+  const cli = markdown('docs/cli.md');
+  const captures = [
+    ['the install success line', /`Installed · [^`]*\(([^()]*)\)`/g],
+    ['the --json `shipped` field', /"shipped":\s*"([^"]*)"/g],
+    ['the completed line', /`Completed · [^`]*\(([^,()]*),/g],
+  ];
+  for (const [name, pattern] of captures) {
+    const printed = [...cli.matchAll(pattern)].map((match) => match[1]);
+    assert.deepEqual(printed, [version], `${name} in docs/cli.md prints ${JSON.stringify(printed)}, and the manifest ships ${version}`);
+  }
+});
+
 test('the CLI reference names exactly the markers detection checks', () => {
   const row = markdown('docs/cli.md')
     .split('\n')
