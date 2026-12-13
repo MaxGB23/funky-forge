@@ -78,12 +78,18 @@ export function calc({ cwd = process.cwd(), flags = {}, stdout, stderr } = {}) {
     const approvedHash = estimateDoc.data.approved_hash;
     const approved = estimateDoc.data.status === 'approved';
     const hashUsable = typeof approvedHash === 'string' && APPROVED_HASH.test(approvedHash);
-    const bodyWouldChange = !hashUsable || bodyHash(readDocument(replaced)) !== approvedHash;
+    const nextDoc = readDocument(replaced);
+    // The approval is the hash, not the bytes: `approved_hash` covers `normalizeBody`, which erases
+    // CRLF and trailing whitespace, so a hand-edited file can differ byte-wise while the body the
+    // approval covers has not moved. Two different questions, asked separately: would this write
+    // change the body at all, and would the approval cover the body it leaves behind.
+    const bodyWouldChange = bodyHash(nextDoc) !== bodyHash(estimateDoc);
+    const approvalCovers = hashUsable && bodyHash(nextDoc) === approvedHash;
 
     // Two causes, two messages, both exit `2`: voiding an approval is a decision for the human, and
     // a record without a usable hash cannot be verified at all, so the refusal must not claim the
     // body would change when nothing can say it would.
-    if (approved && !flags.force) {
+    if (approved && !flags.force && bodyWouldChange) {
       if (!hashUsable) {
         const unusable = [
           {
@@ -93,7 +99,7 @@ export function calc({ cwd = process.cwd(), flags = {}, stdout, stderr } = {}) {
         ];
         return report({ flags, out, err, errors: unusable, ok: false, code: EXIT.NEEDS_DECISION });
       }
-      if (bodyWouldChange) {
+      if (!approvalCovers) {
         const refused = [
           {
             code: 'APPROVED_ESTIMATE_WRITE_REFUSED',
@@ -105,8 +111,11 @@ export function calc({ cwd = process.cwd(), flags = {}, stdout, stderr } = {}) {
     }
 
     writeFileSync(estimateFile, replaced, 'utf8');
-    if (approved && hashUsable && bodyWouldChange) {
-      err('APPROVED_CONTENT_CHANGED: the estimate was approved; the body changed, so the approval now stands on a body its `approved_hash` does not cover until it is re-gated and approved again');
+    if (approved && !approvalCovers) {
+      // Reached by a forced write, and by a write that changes nothing on a record whose approval
+      // already did not cover the body. One sentence, true in both: what the approval does not
+      // cover is the body that is now on disk.
+      err('APPROVED_CONTENT_CHANGED: the estimate was approved and this write leaves a body its approval does not cover; re-gate it and approve again');
     }
     if (!flags.json) {
       out(`Updated ${artifactPath('estimate')}:`);

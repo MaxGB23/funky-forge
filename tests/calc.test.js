@@ -239,7 +239,7 @@ test('--force writes an approved estimate and says what the approval now stands 
   const result = run(dir, { write: true, force: true });
 
   assert.equal(result.code, 0);
-  assert.match(result.err, /^APPROVED_CONTENT_CHANGED: the estimate was approved; the body changed/);
+  assert.match(result.err, /^APPROVED_CONTENT_CHANGED: the estimate was approved and this write leaves a body its approval does not cover/);
   const text = await readFile(join(dir, '.funky-forge/estimate.md'), 'utf8');
   assert.match(text, /\| \*\*Total\*\* \|/);
   // Frontmatter is not a surface this command owns: the approval record stays as it was.
@@ -287,4 +287,35 @@ test('an approved estimate with no usable hash refuses under its own code, not a
     assert.equal(await readFile(join(dir, '.funky-forge/estimate.md'), 'utf8'), broken, label);
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('a forced write on an unverifiable approval still says what it leaves behind', async () => {
+  const dir = await project();
+  await approveCurrentBody(dir);
+  const path = join(dir, '.funky-forge/estimate.md');
+  const text = (await readFile(path, 'utf8'))
+    .replace(/^approved_hash: .*$/m, 'approved_hash: null')
+    .replace('margin: 0.3', 'margin: 0.35');
+  await writeFile(path, text, 'utf8');
+
+  const result = run(dir, { write: true, force: true });
+
+  assert.equal(result.code, 0);
+  assert.match(result.err, /^APPROVED_CONTENT_CHANGED: the estimate was approved and this write leaves a body its approval does not cover/);
+  await rm(dir, { recursive: true, force: true });
+});
+
+test('a write that changes nothing is not refused for a body the approval never covered', async () => {
+  const dir = await project();
+  run(dir, { write: true });
+  await approveCurrentBody(dir);
+  const path = join(dir, '.funky-forge/estimate.md');
+  const edited = (await readFile(path, 'utf8')).replace('Trailing prose stays.', 'Trailing prose stays, hand-edited.');
+  await writeFile(path, edited, 'utf8');
+
+  const result = run(dir, { write: true });
+
+  assert.equal(result.code, 0);
+  assert.equal(await readFile(path, 'utf8'), edited);
+  await rm(dir, { recursive: true, force: true });
 });
