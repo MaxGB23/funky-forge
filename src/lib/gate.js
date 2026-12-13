@@ -99,7 +99,7 @@ export function validateGateReport({ text, phase, file }) {
     warnings.push(
       issue(
         'GATE_REPORT_UNBOUND',
-        `${file}: artifact_hash is not recorded, so nothing proves this report describes the current body. Two causes: the report was written before 0.3.0, or nothing told its author to record one — no command writes this key and no shipped template carries a gate report. Record artifact_hash at the next review, taken from check --json's bodyHash as it stood when the review ran`,
+        `${file}: no artifact_hash, so nothing ties this report to the body it reviewed; record check --json's bodyHash as it stood when the review ran`,
         file,
       ),
     );

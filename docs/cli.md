@@ -95,6 +95,13 @@ records as `artifact_hash` when its review runs.
 `--strict` turns every warning into an error and exits `1`. Strictness lives here and nowhere else: a
 warning never blocks a write.
 
+A gate report written before 0.3.0 carries no `artifact_hash`, and neither does one whose author was never
+asked for it: no command writes gate-report keys and no shipped template carries a gate report, so the default state
+of a new report is unbound. A missing fingerprint warns (`GATE_REPORT_UNBOUND`) and the artifact still passes,
+because the tool cannot prove what it cannot see; `--strict` turns that warning into an error. A fingerprint that is
+present but is not `sha256:<64 lowercase hex>` is `GATE_REPORT_MALFORMED`, and one that names another body is
+`GATE_REPORT_STALE` — both block.
+
 ### `approve <phase>`
 
 The write half of the gate. `approve` runs the same evaluation `check` renders and refuses with exit
