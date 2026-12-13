@@ -52,7 +52,11 @@ const COMMANDS = {
   calc: {
     summary: 'recompute hours and price from the blocks in estimate.md',
     positionals: '',
-    flags: { write: 'boolean', json: 'boolean', help: 'boolean' },
+    flags: { write: 'boolean', force: 'boolean', json: 'boolean', help: 'boolean' },
+    // `--force` is shared with install and init, where it means something else; here it is the path
+    // that writes a body an approval already covers, and the override is what keeps `calc --help`
+    // from teaching the install sentence.
+    flagSummaries: { force: 'write even though the approval stands on a changed body' },
   },
 };
 

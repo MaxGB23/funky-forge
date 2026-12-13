@@ -19,7 +19,7 @@ funky-forge --version
 | `check <phase>` | Validate one phase; read-only | `--json`, `--strict` |
 | `approve <phase>` | Write the approval a passing gate earned | `--by <name>`, `--dry-run`, `--force`, `--json` |
 | `stale <phase>` | Revoke an approval and mark its approved dependents stale | `--dry-run`, `--json` |
-| `calc` | Recompute hours and price from the blocks | `--write`, `--json` |
+| `calc` | Recompute hours and price from the blocks | `--write`, `--force`, `--json` |
 
 ### `install`
 
@@ -28,7 +28,7 @@ funky-forge --version
 | Targets | `agents` → `.agents/skills/funky-forge/`, `claude` → `.claude/skills/funky-forge/` |
 | Detection | `.claude/` means Claude; `.agents/skills/`, `.opencode/`, `.codex/` mean shared; both → exit `2` with `TARGET_AMBIGUOUS` and the exact re-run commands; neither → shared with a notice |
 | Writes | Inside the target directory only, plus the opt-in pointer |
-| Version | The pack declares the version of the binary that shipped it, so a stale copy is recognizable. A clean install says one line, `Installed · .agents/skills/funky-forge (0.3.0)`; a second run says `Current · …` and writes nothing |
+| Version | The pack declares the version of the binary that shipped it, so a stale copy is recognizable. A clean install says one line, `Installed · .agents/skills/funky-forge (0.3.1)`; a second run says `Current · …` and writes nothing |
 | Divergent copy | An older copy, a copy with local changes on the version it declares, or one that declares no version is a decision. On a terminal `install` asks with each answer labelled, `[1]` keeps the copy (the default) and `[2]` replaces it, saying when that discards local changes. Without a terminal it exits `2` with a `reason:` naming the path, the versions and the fact that stdin is not a terminal. `--force` replaces without asking |
 | Newer copy | Refused with exit `1`, both versions named: an installed protocol cannot be older than its validator. `--force` performs the downgrade |
 | Pointer | `--with-pointer` appends one marked block to `AGENTS.md` (shared) or `CLAUDE.md` (Claude) and refuses a second (`POINTER_EXISTS`) |
@@ -43,7 +43,7 @@ funky-forge --version
   "target": "agents",
   "destination": ".agents/skills/funky-forge",
   "state": "older",
-  "version": { "installed": "0.0.9", "shipped": "0.3.0" },
+  "version": { "installed": "0.0.9", "shipped": "0.3.1" },
   "written": 18,
   "unmodified": 0,
   "pointer": null
@@ -52,7 +52,7 @@ funky-forge --version
 
 `state` is one of `absent`, `identical`, `incomplete` (files missing, none of the present ones
 differing), `older`, `newer`, `edited` (same version, different bytes) or `unversioned`. Missing files
-are completed without asking (`Completed · … (0.3.0, 2 file(s) added)`): an interrupted copy is not
+are completed without asking (`Completed · … (0.3.1, 2 file(s) added)`): an interrupted copy is not
 divergence. The version is read from the installed `SKILL.md`, never from the local `package.json`, so a
 copy that travelled by hand still says what it is.
 
@@ -194,9 +194,12 @@ object on stdout and the report on stderr:
 |---|---|
 | Input | The `blocks` and `pricing` YAML blocks plus `assumptions.hourly_rate` |
 | Output | The table, totals, and price; `--json` keeps two decimals in hours and unrounded money |
-| `--write` | Replaces only the region between `<!-- calc:start -->` and `<!-- calc:end -->`, idempotently |
-| Refuses | `CALC_MARKERS_MISSING`, `RATE_MISSING`, `BLOCK_ORDER_INVALID`, `CONTINGENCY_OUT_OF_BAND`, `MARGIN_MISSING`, `BLOCK_DUPLICATE` |
-| On an approved estimate | Succeeds, prints `APPROVED_CONTENT_CHANGED` to stderr, and leaves `status: approved` with a hash that no longer matches; `stale` is the command that revokes it. The same stderr sentence says the approval “is revoked until it is re-gated”, which is not what happens: #73 owns that message |
+| `--write` | Replaces only the region between `<!-- calc:start -->` and `<!-- calc:end -->`, idempotently. It never edits frontmatter and never touches a dependent |
+| `--write` on an approved estimate | Refuses when the write would move the body `approved_hash` covers, with `APPROVED_ESTIMATE_WRITE_REFUSED` and a byte-identical file. The comparison is by hash, not by bytes: `approved_hash` covers the normalized body, so a file that only differs in line endings or trailing whitespace still holds the approved body and is written |
+| `--force` | With `--write`, performs the write an approval covers — or one it cannot verify — and prints `APPROVED_CONTENT_CHANGED` to stderr: the approval then stands on a body its hash does not cover and `check` keeps reporting it until the estimate is re-gated and approved again. The gate report is neither cleared nor re-pasted, and the re-gate is the `deep` one the estimate earns by default |
+| An approved estimate with no usable `approved_hash` | Refuses with `APPROVED_HASH_UNUSABLE` and writes nothing — including a write that would have changed nothing, because there is no hash to compare against. Without one nothing can say whether the body is the approved one, so the refusal does not claim it would change. `check` reports the missing field. With `--force` it writes and prints `APPROVED_CONTENT_CHANGED` |
+| Refuses | `CALC_MARKERS_MISSING`, `RATE_MISSING`, `BLOCK_ORDER_INVALID`, `CONTINGENCY_OUT_OF_BAND`, `MARGIN_MISSING`, `BLOCK_DUPLICATE`, all exit `1` |
+| Exit codes | `0` computed or written; `1` invalid input; `2` a write an approval covers (`APPROVED_ESTIMATE_WRITE_REFUSED`, `APPROVED_HASH_UNUSABLE`). The divergence from `approve`'s `ALREADY_APPROVED` (`1`) is deliberate: `approve` refuses because the input is already in the requested state, while `calc` refuses because the next move belongs to a person |
 
 `check` runs the same computation in memory, so the written table and the verified table cannot
 disagree by construction.

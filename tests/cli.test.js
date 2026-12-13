@@ -13,7 +13,7 @@ const COMMANDS_FOR_TEST = {
   check: ['json', 'strict', 'help'],
   approve: ['by', 'dry-run', 'force', 'json', 'help'],
   stale: ['dry-run', 'json', 'help'],
-  calc: ['write', 'json', 'help'],
+  calc: ['write', 'force', 'json', 'help'],
 };
 
 async function run(argv, cwd = mkdtempSync(join(tmpdir(), 'ff-cli-'))) {
@@ -143,6 +143,12 @@ test('every declared flag appears in its own command help', async () => {
     const { out } = await run([command, '--help']);
     for (const name of names) assert.ok(out.includes(`--${name}`), `${command} --${name}`);
   }
+});
+
+test('calc --force explains its own meaning instead of inheriting the install sentence', async () => {
+  const { out } = await run(['calc', '--help']);
+  assert.ok(out.includes('write even though the approval stands on a changed body'), 'calc --help does not explain --force');
+  assert.ok(!out.includes('overwrite files that differ from the shipped pack'), 'calc --help teaches the install meaning of --force');
 });
 
 test('the stale help states the approved-only rule the wider wording once replaced', async () => {

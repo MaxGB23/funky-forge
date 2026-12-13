@@ -1,14 +1,17 @@
 /**
  * `funky-forge calc`: recomputes the estimate from blocks and the rate, and optionally writes the
- * generated table between the `calc` markers. The command never edits frontmatter, so writing on an
- * approved estimate changes the body, `approved_hash` stops matching, and `check` reports
- * `APPROVED_CONTENT_CHANGED`. Nothing here revokes the approval: `stale` is the command that does.
+ * generated table between the `calc` markers. The command never edits frontmatter and never touches a
+ * dependent, so the write is not a place that can carry an approval forward: when the estimate is
+ * `approved` and the write would move the body the hash covers, it refuses with exit `2` and names
+ * what `--force` costs. `stale` remains the command that revokes an approval.
  */
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
+import { APPROVED_HASH } from '../lib/artifact.js';
 import { computeEstimate, readEstimateData, renderTable, validateEstimate } from '../lib/estimate.js';
-import { readDocument } from '../lib/frontmatter.js';
+import { EXIT } from '../lib/errors.js';
+import { bodyHash, readDocument } from '../lib/frontmatter.js';
 import { artifactPath, assumptionsPath } from '../lib/paths.js';
 
 export const CALC_START = '<!-- calc:start -->';
@@ -69,9 +72,50 @@ export function calc({ cwd = process.cwd(), flags = {}, stdout, stderr } = {}) {
       ];
       return report({ flags, out, err, errors: markerErrors, ok: false });
     }
+    // The approval is the hash, not the bytes: `approved_hash` covers `normalizeBody`, which erases
+    // CRLF and trailing whitespace, so a hand-edited file can differ byte-wise while the body the
+    // approval covers has not moved. Only a hash that would differ is a body that would move.
+    const approvedHash = estimateDoc.data.approved_hash;
+    const approved = estimateDoc.data.status === 'approved';
+    const hashUsable = typeof approvedHash === 'string' && APPROVED_HASH.test(approvedHash);
+    const nextDoc = readDocument(replaced);
+    // The approval is the hash, not the bytes: `approved_hash` covers `normalizeBody`, which erases
+    // CRLF and trailing whitespace, so a hand-edited file can differ byte-wise while the body the
+    // approval covers has not moved. Two different questions, asked separately: would this write
+    // change the body at all, and would the approval cover the body it leaves behind.
+    const bodyWouldChange = bodyHash(nextDoc) !== bodyHash(estimateDoc);
+    const approvalCovers = hashUsable && bodyHash(nextDoc) === approvedHash;
+
+    // Two causes, two messages, both exit `2`: voiding an approval is a decision for the human, and
+    // a record without a usable hash cannot be verified at all, so the refusal must not claim the
+    // body would change when nothing can say it would. The unusable record refuses every write,
+    // including a no-op: there is nothing to compare the result against, so there is no write this
+    // command can tell is safe.
+    if (approved && !flags.force && !hashUsable) {
+      const unusable = [
+        {
+          code: 'APPROVED_HASH_UNUSABLE',
+          message: `${artifactPath('estimate')} is approved but carries no usable hash; run \`funky-forge check estimate\` to see why the approval cannot be verified`,
+        },
+      ];
+      return report({ flags, out, err, errors: unusable, ok: false, code: EXIT.NEEDS_DECISION });
+    }
+    if (approved && !flags.force && bodyWouldChange && !approvalCovers) {
+      const refused = [
+        {
+          code: 'APPROVED_ESTIMATE_WRITE_REFUSED',
+          message: `${artifactPath('estimate')} is approved and the write would change the body; run \`stale estimate\` then this command, or pass --force, after which the approval stands on a changed body and check reports APPROVED_CONTENT_CHANGED`,
+        },
+      ];
+      return report({ flags, out, err, errors: refused, ok: false, code: EXIT.NEEDS_DECISION });
+    }
+
     writeFileSync(estimateFile, replaced, 'utf8');
-    if (estimateDoc.data.status === 'approved') {
-      err('APPROVED_CONTENT_CHANGED: the estimate was approved; the body changed, so approval is revoked until it is re-gated');
+    if (approved && !approvalCovers) {
+      // Reached by a forced write, and by a write that changes nothing on a record whose approval
+      // already did not cover the body. One sentence, true in both: what the approval does not
+      // cover is the body that is now on disk.
+      err('APPROVED_CONTENT_CHANGED: the estimate was approved and this write leaves a body its approval does not cover; re-gate it and approve again');
     }
     if (!flags.json) {
       out(`Updated ${artifactPath('estimate')}:`);
@@ -120,14 +164,14 @@ export function calc({ cwd = process.cwd(), flags = {}, stdout, stderr } = {}) {
 }
 
 /**
- * @param {{flags: Record<string, string | boolean>, out: (line: string) => void, err: (line: string) => void, errors: {code: string, message: string}[], ok: boolean}} input
+ * @param {{flags: Record<string, string | boolean>, out: (line: string) => void, err: (line: string) => void, errors: {code: string, message: string}[], ok: boolean, code?: number}} input
  * @returns {number}
  */
-function report({ flags, out, err, errors, ok }) {
+function report({ flags, out, err, errors, ok, code = EXIT.ERROR }) {
   if (flags.json) {
     out(JSON.stringify({ ok, errors }, null, 2));
-    return 1;
+    return code;
   }
   for (const error of errors) err(`${error.code}: ${error.message}`);
-  return 1;
+  return code;
 }

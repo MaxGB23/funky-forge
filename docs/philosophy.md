@@ -83,9 +83,10 @@ Each one settled a real decision. The decision is the proof; the sentence alone 
 Written on 2026-12-13, after an advisory read the page against the code. Naming these is the honest alternative to
 letting a session re-derive them — and to asking this page a question it structurally cannot answer.
 
-1. **Where the tool refuses and where it corrects.** For `calc --write` on an approved estimate, both "refuse" and
-   "revoke" claim this page, and the filter cannot choose. What decides is architectural: one writer per effect
-   (`docs/architecture.md`, invariant 2). Owner: issue #73.
+1. **Where the tool refuses and where it corrects.** Resolved above, in *Invariant 3*: `calc --write` on an
+   approved estimate refuses — exit `2`, one line naming both ways out — instead of revoking anything, because one
+   writer per effect (`docs/architecture.md`, invariant 2) keeps `stale` the only command that voids an approval.
+   Owner: closed here, by the refusal issue #73 designed; `--force` writes the body anyway and says what that costs.
 2. **Money against risk signal.** Resolved above, in *The scale*: risk sets depth, money sets the loop budget.
    Owner: closed here; the trigger list still has no money term, and does not need one.
 3. **Who owns the fourth round** — the machine (invariant 2, executable) or the human (invariant 3, never answer

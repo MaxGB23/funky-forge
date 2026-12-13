@@ -76,9 +76,10 @@ separators, unrounded in JSON. Comparisons use a `0.01` tolerance.
 ## Table between markers
 
 `calc --write` regenerates only the region between `<!-- calc:start -->` and `<!-- calc:end -->`.
-Never edit inside the markers by hand. Run `calc --write` before the gate: writing after approval
-changes the body, so `check` reports `APPROVED_CONTENT_CHANGED` and the approval stands until `stale`
-revokes it.
+Never edit inside the markers by hand. Run `calc --write` before the gate: on an `approved` estimate it
+refuses with exit `2` when the write would move the body `approved_hash` covers, so only `stale` voids
+the approval — or `calc --write --force` moves it on purpose, printing `APPROVED_CONTENT_CHANGED` and
+leaving the approval standing on the new body.
 
 ## Rate rule
 
