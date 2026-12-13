@@ -4,6 +4,9 @@ Where things live in this repository, and the rules that keep it honest. Two axe
 was decided (`rfcs/`, `odd/tasks/`) and the **present** state (`docs/`, code, tests). A record is frozen
 once settled; the present is edited freely in its own pull request.
 
+Every decision is judged against [`docs/philosophy.md`](docs/philosophy.md) — two purposes, eleven
+invariants, one filter question. Exceptions exist, and each is written where it applies.
+
 ## Paths
 
 | Path | What it is |
@@ -12,6 +15,7 @@ once settled; the present is edited freely in its own pull request.
 | `skill/` | The agent skill that ships: `SKILL.md`, `references/`, `templates/`. |
 | `scripts/` | The gates: `open-pr.js`, `wait-for-ci.js`, `check-pr-policy.js`, `pack-guard.js`, `release-guard.js`. |
 | `docs/` | Architecture, the CLI manual, the method, artifacts and release; `docs/validation/` holds real runs. |
+| `docs/philosophy.md` | What the tool is for, and the test a decision must pass. Read it before proposing something the rules do not cover. |
 | `docs/testing.md` | The testing policy: when a test is required, what makes one admissible, measured against the suite. |
 | `rfcs/` | The record: what was decided and why, frozen once settled. |
 | `odd/tasks/` | Feature records: specs, tasks and an append-only log. |

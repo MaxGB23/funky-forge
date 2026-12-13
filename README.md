@@ -134,6 +134,7 @@ funky-forge calc --write               # needs assumptions.hourly_rate and the f
 
 | Document | What it answers |
 |---|---|
+| [docs/philosophy.md](docs/philosophy.md) | What the tool is for, and the test every decision has to pass |
 | [docs/architecture.md](docs/architecture.md) | How the pieces fit: layers, data flow, phase graph, invariants, non-goals |
 | [docs/method.md](docs/method.md) | How a phase runs: gates, depth, verdicts, approval, convergence, degraded modes |
 | [docs/artifacts.md](docs/artifacts.md) | Every file format: frontmatter, statuses, hashing, required sections, gate reports, estimate schema |
@@ -141,7 +142,6 @@ funky-forge calc --write               # needs assumptions.hourly_rate and the f
 | [docs/release.md](docs/release.md) | How a version ships: staging over OIDC, the human approval, the tag, and the registry traps |
 | [docs/testing.md](docs/testing.md) | When a test is required, and what makes one admissible: measured rules, debt, refusals |
 | [docs/validation/](docs/validation/) | Two complete projects planned by hand, and a third through the CLI, with their findings |
-
 Start with the method if you are learning the loop, and with the architecture if you want to know why the tool cannot approve its own output.
 
 ## 🤖 Harnesses and models

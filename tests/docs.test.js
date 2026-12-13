@@ -204,3 +204,13 @@ test('docs/testing.md states no live count of the suite it describes', () => {
     assert.equal(match, null, `docs/testing.md asserts a live count that nobody re-takes: "${match?.[0]}"`);
   }
 });
+
+test('the philosophy page is reachable from both entry points and states its own amendment rule', () => {
+  const page = markdown('docs/philosophy.md');
+  assert.match(page, /^# Philosophy/m);
+  assert.match(page, /## The filter/, 'the page must carry the question a decision answers');
+  assert.match(page, /## Invariants/, 'the page must carry the invariants it arbitrates with');
+  for (const file of ['README.md', 'AGENTS.md']) {
+    assert.match(markdown(file), /docs\/philosophy\.md/, `${file} must point at the philosophy page`);
+  }
+});
