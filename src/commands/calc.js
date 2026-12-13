@@ -88,26 +88,26 @@ export function calc({ cwd = process.cwd(), flags = {}, stdout, stderr } = {}) {
 
     // Two causes, two messages, both exit `2`: voiding an approval is a decision for the human, and
     // a record without a usable hash cannot be verified at all, so the refusal must not claim the
-    // body would change when nothing can say it would.
-    if (approved && !flags.force && bodyWouldChange) {
-      if (!hashUsable) {
-        const unusable = [
-          {
-            code: 'APPROVED_HASH_UNUSABLE',
-            message: `${artifactPath('estimate')} is approved but carries no usable hash; run \`funky-forge check estimate\` to see why the approval cannot be verified`,
-          },
-        ];
-        return report({ flags, out, err, errors: unusable, ok: false, code: EXIT.NEEDS_DECISION });
-      }
-      if (!approvalCovers) {
-        const refused = [
-          {
-            code: 'APPROVED_ESTIMATE_WRITE_REFUSED',
-            message: `${artifactPath('estimate')} is approved and the write would change the body; run \`stale estimate\` then this command, or pass --force, after which the approval stands on a changed body and check reports APPROVED_CONTENT_CHANGED`,
-          },
-        ];
-        return report({ flags, out, err, errors: refused, ok: false, code: EXIT.NEEDS_DECISION });
-      }
+    // body would change when nothing can say it would. The unusable record refuses every write,
+    // including a no-op: there is nothing to compare the result against, so there is no write this
+    // command can tell is safe.
+    if (approved && !flags.force && !hashUsable) {
+      const unusable = [
+        {
+          code: 'APPROVED_HASH_UNUSABLE',
+          message: `${artifactPath('estimate')} is approved but carries no usable hash; run \`funky-forge check estimate\` to see why the approval cannot be verified`,
+        },
+      ];
+      return report({ flags, out, err, errors: unusable, ok: false, code: EXIT.NEEDS_DECISION });
+    }
+    if (approved && !flags.force && bodyWouldChange && !approvalCovers) {
+      const refused = [
+        {
+          code: 'APPROVED_ESTIMATE_WRITE_REFUSED',
+          message: `${artifactPath('estimate')} is approved and the write would change the body; run \`stale estimate\` then this command, or pass --force, after which the approval stands on a changed body and check reports APPROVED_CONTENT_CHANGED`,
+        },
+      ];
+      return report({ flags, out, err, errors: refused, ok: false, code: EXIT.NEEDS_DECISION });
     }
 
     writeFileSync(estimateFile, replaced, 'utf8');

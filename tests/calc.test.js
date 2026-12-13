@@ -319,3 +319,19 @@ test('a write that changes nothing is not refused for a body the approval never 
   assert.equal(await readFile(path, 'utf8'), edited);
   await rm(dir, { recursive: true, force: true });
 });
+
+test('an approved record with no usable hash refuses even a write that changes nothing', async () => {
+  const dir = await project();
+  run(dir, { write: true });
+  await approveCurrentBody(dir);
+  const path = join(dir, '.funky-forge/estimate.md');
+  const text = (await readFile(path, 'utf8')).replace(/^approved_hash: .*$/m, 'approved_hash: null');
+  await writeFile(path, text, 'utf8');
+
+  const result = run(dir, { write: true });
+
+  assert.equal(result.code, 2);
+  assert.match(result.err, /^APPROVED_HASH_UNUSABLE: /);
+  assert.equal(await readFile(path, 'utf8'), text);
+  await rm(dir, { recursive: true, force: true });
+});
