@@ -98,8 +98,9 @@ newer one.
 **Evidence**: found twice, independently, by both judges of `J1` round 2 on `odd/tasks/gate-report-binding.md`;
 the code at `src/lib/gate.js:96,103-107,118-124` is explicit.
 
-**Open at the session**: whether the hash belongs beside each `### R<n>-F<m>` block, whether an acceptance expires
-when the body it was signed for changes, and how to tell a re-acceptance from a stale one.
+**Owner**: the maintainer. **Open at the session**: whether the hash belongs beside each `### R<n>-F<m>` block,
+whether an acceptance expires when the body it was signed for changes, and how to tell a re-acceptance from a
+stale one.
 
 ## B12 — A format marker inside the gate report
 
@@ -109,17 +110,9 @@ will look like a typo to the tool and like a version break to the user.
 **Evidence**: `skill/references/schemas/artifacts.md:62-72` and `src/lib/gate.js` (no version handling), against
 `src/lib/artifact.js:36-37`. Second judge to raise it: `J1` round 2.
 
-**Open at the session**: the field's name, whether it replaces or complements the package version, and what a
-report with an unknown marker may still be used for.
+**Owner**: the maintainer. **Open at the session**: the field's name, whether it replaces or complements the
+package version, and what a report with an unknown marker may still be used for.
 
-## B13 — `approve` prints no warnings
-
-**What**: `check` renders warnings; `approve` runs the same evaluation and prints only errors. A gate report with
-no `artifact_hash` is approvable and the user is never told it is unbound — the report is silent at the exact
-moment a human signs off.
-
-**Evidence**: found while proving `S3`'s "never silent" at the approve boundary. The test that wanted to assert the
-warning's presence had to assert its absence instead.
-
-**Open at the session**: whether `approve` prints warnings like `check` does, whether `--strict` should reach it,
-and whether "never silent" is a claim about `check` only — in which case the spec should say so.
+<!-- B13 removed 2026-12-04: it claimed `approve` prints no warnings. It does — `src/commands/approve.js`'s
+report loop renders every warning on the success path, observed with `warning: GATE_REPORT_UNBOUND` and exit 0.
+The entry was written from a failing assertion of mine, not from the code. -->

@@ -110,3 +110,10 @@ made this revision necessary:
   the three `docs/cli.md` captures — so `T4` now carries that test.
 - The cap is spent: two judged rounds per artifact in this family, and a third is the owner's decision. The
   findings a third round would have raised are rows `B11` and `B12`, not a third pass.
+
+**L5** — J2, the round on the pull request's claims, refuted three statements I had written about my own change. One
+was a backward claim of fact: the body said `approve` prints no warnings, and `src/commands/approve.js`'s report
+loop renders every warning on the success path. Row `B13` of the backlog was built on that falsehood and is deleted
+with the reason in its place; the test comment that repeated it is corrected. The other two: `--strict` promotes
+`GATE_REPORT_UNBOUND` to an error, so "still passes" needed its qualifier, and `B11` promised an owner it did not
+name. All three were mine, and all three were caught by a judge reading the branch instead of my summary of it.
