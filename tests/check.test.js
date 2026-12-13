@@ -131,7 +131,8 @@ ${extra}---
 ${body}`;
 }
 
-function gateReport(phase, { verdict = 'PASS', findings = 0, accepted = '[]', headings = '' } = {}) {
+function gateReport(phase, { verdict = 'PASS', findings = 0, accepted = '[]', artifactHash = null, headings = '' } = {}) {
+  const binding = artifactHash === null ? '' : `artifact_hash: ${artifactHash}\n`;
   return `---
 phase: ${phase}
 verdict: ${verdict}
@@ -142,7 +143,7 @@ date: 2026-10-01
 findings: ${findings}
 not_verified: []
 accepted_risks: ${accepted}
----
+${binding}---
 
 ${headings}`;
 }
@@ -272,6 +273,72 @@ test('a missing gate report fails with GATE_REPORT_MISSING', async () => {
   const result = run(dir, 'problem');
   assert.equal(result.code, 1);
   assert.match(result.out, /GATE_REPORT_MISSING/);
+  await rm(dir, { recursive: true, force: true });
+});
+
+test('a gate report whose artifact_hash names an older body fails with GATE_REPORT_STALE', async () => {
+  const { dir } = await project();
+  const reviewed = await readFile(join(dir, '.funky-forge/brief.md'), 'utf8');
+  const reviewedHash = bodyHash(readDocument(reviewed));
+  await writeFile(join(dir, '.funky-forge/gates/1-problem.md'), gateReport('problem', { artifactHash: reviewedHash }), 'utf8');
+  // The body moves after the review the report recorded.
+  const edited = reviewed.replace('Three weeks at USD 35 per hour.', 'Three weeks at USD 40 per hour.');
+  await writeFile(join(dir, '.funky-forge/brief.md'), edited, 'utf8');
+  const result = run(dir, 'problem', { json: true });
+  assert.equal(result.code, 1, result.out);
+  const payload = JSON.parse(result.out);
+  const currentHash = bodyHash(readDocument(edited));
+  assert.deepEqual(payload.errors.map((error) => error.code), ['GATE_REPORT_STALE']);
+  assert.match(payload.errors[0].message, new RegExp(reviewedHash), 'the report names the fingerprint it recorded');
+  assert.match(payload.errors[0].message, new RegExp(currentHash), 'the error names the hash the body has now');
+  await rm(dir, { recursive: true, force: true });
+});
+
+test('a gate report bound to the body it reviewed reports nothing new', async () => {
+  const { dir } = await project();
+  const reviewed = await readFile(join(dir, '.funky-forge/brief.md'), 'utf8');
+  await writeFile(join(dir, '.funky-forge/gates/1-problem.md'), gateReport('problem', { artifactHash: bodyHash(readDocument(reviewed)) }), 'utf8');
+  const result = run(dir, 'problem', { json: true });
+  assert.equal(result.code, 0, result.out);
+  const payload = JSON.parse(result.out);
+  assert.deepEqual(payload.errors, []);
+  assert.deepEqual(payload.warnings, []);
+  await rm(dir, { recursive: true, force: true });
+});
+
+test('a gate report with no artifact_hash warns GATE_REPORT_UNBOUND and the artifact still passes', async () => {
+  const { dir } = await project();
+  const result = run(dir, 'problem', { json: true });
+  assert.equal(result.code, 0, result.out);
+  const payload = JSON.parse(result.out);
+  assert.deepEqual(payload.errors, []);
+  const warning = payload.warnings.find((entry) => entry.code === 'GATE_REPORT_UNBOUND');
+  assert.ok(warning, 'a report with no fingerprint cannot be silent about it');
+  assert.match(warning.message, /artifact_hash/);
+  assert.match(warning.message, /0\.3\.0/);
+  assert.match(warning.message, /next review/);
+  assert.doesNotMatch(warning.message, /sha256:/, 'the warning must not hand the user a hash to paste');
+  const human = run(dir, 'problem');
+  assert.equal(human.code, 0, human.out);
+  assert.match(human.out, /warning: GATE_REPORT_UNBOUND/);
+  await rm(dir, { recursive: true, force: true });
+});
+
+test('a BLOCK report reports BLOCK_VERDICT before the fingerprint comparison', async () => {
+  const { dir } = await project();
+  const reviewed = await readFile(join(dir, '.funky-forge/brief.md'), 'utf8');
+  await writeFile(
+    join(dir, '.funky-forge/gates/1-problem.md'),
+    gateReport('problem', { verdict: 'BLOCK', artifactHash: bodyHash(readDocument(reviewed)) }),
+    'utf8',
+  );
+  const edited = reviewed.replace('Three weeks at USD 35 per hour.', 'Three weeks at USD 40 per hour.');
+  await writeFile(join(dir, '.funky-forge/brief.md'), edited, 'utf8');
+  const result = run(dir, 'problem', { json: true });
+  assert.equal(result.code, 1, result.out);
+  const payload = JSON.parse(result.out);
+  assert.deepEqual(payload.errors.map((error) => error.code), ['BLOCK_VERDICT', 'GATE_REPORT_STALE']);
+  assert.match(payload.errors[0].message, /BLOCK/);
   await rm(dir, { recursive: true, force: true });
 });
 

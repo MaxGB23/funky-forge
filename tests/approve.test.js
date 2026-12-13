@@ -133,8 +133,9 @@ function documentOf(phase, { status = 'draft', body = BODY[phase], approved } = 
   return `${frontmatter({ phase, status, approved })}\n\n# ${phase}\n\n${body}`;
 }
 
-function gateReport(phase = 'problem', verdict = 'PASS') {
-  return `---\nphase: ${phase}\nverdict: ${verdict}\ndepth: light\nescalation_reason: null\nreviewer: product\ndate: 2026-10-01\nfindings: 0\nnot_verified: []\naccepted_risks: []\n---\n`;
+function gateReport(phase = 'problem', verdict = 'PASS', artifactHash = null) {
+  const binding = artifactHash === null ? '' : `artifact_hash: ${artifactHash}\n`;
+  return `---\nphase: ${phase}\nverdict: ${verdict}\ndepth: light\nescalation_reason: null\nreviewer: product\ndate: 2026-10-01\nfindings: 0\nnot_verified: []\naccepted_risks: []\n${binding}---\n`;
 }
 
 const FILE = { problem: 'brief.md', design: 'design.md', estimate: 'estimate.md', proposal: 'proposal.md' };
@@ -147,9 +148,22 @@ const GATE = { problem: '1-problem', design: '2-design', estimate: '3-estimate',
 async function project({ files = {}, gates = ['1-problem'] } = {}) {
   const dir = await mkdtemp(join(tmpdir(), 'ff-approve-'));
   await mkdir(join(dir, '.funky-forge/gates'), { recursive: true });
-  await writeFile(join(dir, '.funky-forge/brief.md'), files.brief ?? documentOf('problem'), 'utf8');
+  const brief = files.brief ?? documentOf('problem');
+  await writeFile(join(dir, '.funky-forge/brief.md'), brief, 'utf8');
   for (const gate of gates) {
-    await writeFile(join(dir, '.funky-forge/gates', `${gate}.md`), gateReport(gate.split('-').slice(1).join('-')), 'utf8');
+    const name = gate.split('-').slice(1).join('-');
+    // The gate is bound to the body this project writes for its phase, as a real review would be.
+    const reviewed = name === 'problem' ? brief : files[name];
+    let binding = null;
+    if (typeof reviewed === 'string') {
+      try {
+        binding = bodyHash(readDocument(reviewed));
+      } catch {
+        // A fixture whose frontmatter is unreadable cannot be hashed; that case never reaches the gate.
+        binding = null;
+      }
+    }
+    await writeFile(join(dir, '.funky-forge/gates', `${gate}.md`), gateReport(name, 'PASS', binding), 'utf8');
   }
   for (const [name, text] of Object.entries(files)) {
     if (name === 'brief' || text === null) continue;
@@ -435,7 +449,7 @@ test('a missing gate report is refused and the file is left byte-identical', asy
 
 test('a malformed gate report is refused and the file is left byte-identical', async () => {
   const dir = await project({ gates: [] });
-  await writeFile(join(dir, '.funky-forge/gates/1-problem.md'), gateReport('problem', 'NOPE'), 'utf8');
+  await writeFile(join(dir, '.funky-forge/gates/1-problem.md'), gateReport('problem', 'NOPE', bodyHash(readDocument(documentOf('problem')))), 'utf8');
   const before = await artifactText(dir);
 
   const result = run(dir, { flags: { by: 'the client' } });

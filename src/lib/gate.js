@@ -4,6 +4,7 @@
  * number.
  */
 
+import { APPROVED_HASH } from './artifact.js';
 import { readDocument } from './frontmatter.js';
 
 export const VERDICTS = ['PASS', 'PASS_WITH_RISKS', 'BLOCK'];
@@ -50,7 +51,7 @@ export function parseGateReport(text) {
 
 /**
  * @param {{text: string, phase: string, file: string}} input
- * @returns {{errors: {code: string, message: string}[], warnings: {code: string, message: string}[], findings: number}}
+ * @returns {{errors: {code: string, message: string}[], warnings: {code: string, message: string}[], findings: number, artifactHash: string | null}}
  */
 export function validateGateReport({ text, phase, file }) {
   const errors = [];
@@ -59,7 +60,7 @@ export function validateGateReport({ text, phase, file }) {
   try {
     parsed = parseGateReport(text);
   } catch (error) {
-    return { errors: [issue('GATE_REPORT_MALFORMED', `${file}: ${error instanceof Error ? error.message : String(error)}`, file)], warnings, findings: 0 };
+    return { errors: [issue('GATE_REPORT_MALFORMED', `${file}: ${error instanceof Error ? error.message : String(error)}`, file)], warnings, findings: 0, artifactHash: null };
   }
   const { data, findings, malformed } = parsed;
 
@@ -84,6 +85,24 @@ export function validateGateReport({ text, phase, file }) {
   if (typeof data.reviewer !== 'string' || data.reviewer.trim() === '') errors.push(issue('GATE_REPORT_MALFORMED', `${file}: reviewer is required`, file));
   if (typeof data.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) errors.push(issue('GATE_REPORT_MALFORMED', `${file}: date must be YYYY-MM-DD`, file));
   if (!Array.isArray(data.not_verified)) errors.push(issue('GATE_REPORT_MALFORMED', `${file}: not_verified must be a list, even when empty`, file));
+  // Three states, three codes: no fingerprint is unknown (a warning), a mangled one is a typo the report
+  // made (malformed, quoting what it says), and a well-formed different one is a body that moved (stale,
+  // reported where the artifact's hash is known). The warning never quotes a hash, because a value pasted
+  // after the review attests a review nobody ran.
+  const artifactHash = typeof data.artifact_hash === 'string' ? data.artifact_hash.trim() : '';
+  if (artifactHash === '') {
+    warnings.push(
+      issue(
+        'GATE_REPORT_UNBOUND',
+        `${file}: artifact_hash is not recorded, so nothing proves this report describes the current body; a report written before 0.3.0 does not carry it. Record the artifact_hash your review saw at the next review`,
+        file,
+      ),
+    );
+  } else if (!APPROVED_HASH.test(artifactHash)) {
+    errors.push(
+      issue('GATE_REPORT_MALFORMED', `${file}: artifact_hash must be sha256:<64 lowercase hex>, found ${JSON.stringify(data.artifact_hash)}`, file),
+    );
+  }
 
   if (malformed.length > 0) {
     for (const line of malformed) {
@@ -123,5 +142,5 @@ export function validateGateReport({ text, phase, file }) {
       }
     }
   }
-  return { errors, warnings, findings: findings.length };
+  return { errors, warnings, findings: findings.length, artifactHash: APPROVED_HASH.test(artifactHash) ? artifactHash : null };
 }
