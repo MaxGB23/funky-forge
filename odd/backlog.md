@@ -88,3 +88,26 @@ run C.
 
 Gate, stale, brief, gate report. Each is exact and each is opaque. Not a rename — a glossary the skill can point
 at, so an agent explains rather than translates.
+
+## B11 — Per-round binding of the gate report
+
+**What**: the frontmatter key binds one body, and the file accumulates rounds. The tool re-enforces every round's
+findings and acceptances on every run, so an acceptance a human signed for an older body keeps satisfying the
+newer one.
+
+**Evidence**: found twice, independently, by both judges of `J1` round 2 on `odd/tasks/gate-report-binding.md`;
+the code at `src/lib/gate.js:96,103-107,118-124` is explicit.
+
+**Open at the session**: whether the hash belongs beside each `### R<n>-F<m>` block, whether an acceptance expires
+when the body it was signed for changes, and how to tell a re-acceptance from a stale one.
+
+## B12 — A format marker inside the gate report
+
+**What**: artifacts carry `schema` and `method_version`; gate reports carry neither, so every future required key
+will look like a typo to the tool and like a version break to the user.
+
+**Evidence**: `skill/references/schemas/artifacts.md:62-72` and `src/lib/gate.js` (no version handling), against
+`src/lib/artifact.js:36-37`. Second judge to raise it: `J1` round 2.
+
+**Open at the session**: the field's name, whether it replaces or complements the package version, and what a
+report with an unknown marker may still be used for.
