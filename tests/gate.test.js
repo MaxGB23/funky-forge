@@ -85,8 +85,9 @@ test('a report without artifact_hash warns that it is unbound, and still passes'
   assert.deepEqual(result.warnings.map((warning) => warning.code), ['GATE_REPORT_UNBOUND']);
   const message = result.warnings[0].message;
   assert.match(message, /artifact_hash/);
-  assert.match(message, /0\.3\.0/);
-  assert.match(message, /next review/);
+  assert.match(message, /check --json/);
+  assert.match(message, /as it stood when the review ran/);
+  assert.ok(message.length < 180, 'one line at the gate: the reasoning lives in docs/cli.md');
   assert.doesNotMatch(message, /sha256:/, 'the warning must not hand the user a hash to paste');
 });
 

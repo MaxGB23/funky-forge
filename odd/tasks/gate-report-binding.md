@@ -22,10 +22,11 @@ read as if it did: per-round binding is row `B11` of `odd/backlog.md`, with an o
 `BLOCK` report still reads as a block with its findings, and `approve`'s `APPROVAL_GATE_FAILED.codes` keeps the
 same order. `T1` asserts the order, not only the code.
 
-**S3.** A report with **no** `artifact_hash` is a **warning**, `GATE_REPORT_UNBOUND`, not an error. The
-warning names **both** causes — a report written before `0.3.0`, and a report whose author was never told to record
-one, which is the default state of a new project because no command writes the key and no shipped template carries a
-gate report.
+**S3.** A report with **no** `artifact_hash` is a **warning**, `GATE_REPORT_UNBOUND`, not an error. The warning
+says, in one line, that nothing ties the report to the body and where the value comes from; the two causes — a report
+written before `0.3.0`, and a report whose author was never asked for one, which is the default state because no
+command writes the key and no template ships a gate report — live in `docs/cli.md`, because a paragraph repeated once
+per phase is the friction this release exists to remove.
 
 **S3b.** A value that is **present but not** `sha256:<64 lowercase hex>` — empty, a number, a short hash — is an
 **error**, `GATE_REPORT_MALFORMED`, quoting what the report carries. It arrived as `d8eadf1` after a reviewer found
@@ -139,3 +140,10 @@ state of a **new** report is unbound, and the message called that "written befor
 24 lines this feature inserted and now point at the delivered tree; and the audit asked, in its own words, whether
 part of issue #82 is still true — it is, for a report that omits the key, and the issue carries a comment saying so
 rather than a silent closure.
+
+**L8** — The rehearsal before the tag: a project created by the shipped `v0.2.0` binary, filled and given a gate report
+in the shape that version documented, then validated by `0.3.0`. It passes in both, which is the answer the rehearsal
+existed for — nothing breaks on upgrade. It also showed the cost: the warning measured 330 characters and prints
+once per phase, so a four-phase project met four paragraphs about a state none of them caused. The message is now one
+line and the explanation moved to `docs/cli.md`; the trade is that a reader who wants the why follows one link
+instead of reading it four times.

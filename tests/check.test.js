@@ -315,8 +315,9 @@ test('a gate report with no artifact_hash warns GATE_REPORT_UNBOUND and the arti
   const warning = payload.warnings.find((entry) => entry.code === 'GATE_REPORT_UNBOUND');
   assert.ok(warning, 'a report with no fingerprint cannot be silent about it');
   assert.match(warning.message, /artifact_hash/);
-  assert.match(warning.message, /0\.3\.0/);
-  assert.match(warning.message, /next review/);
+  assert.match(warning.message, /check --json/);
+  assert.match(warning.message, /as it stood when the review ran/);
+  assert.ok(warning.message.length < 180, 'one line at the gate: the reasoning lives in docs/cli.md');
   assert.doesNotMatch(warning.message, /sha256:/, 'the warning must not hand the user a hash to paste');
   const human = run(dir, 'problem');
   assert.equal(human.code, 0, human.out);
