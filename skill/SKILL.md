@@ -1,7 +1,7 @@
 ---
 name: funky-forge
 description: 'Plan and quote software projects in four gated phases: problem, design, estimate, proposal. Use when the user wants to define scope, challenge a design, estimate effort, or produce a client proposal.'
-version: 0.3.0
+version: 0.3.1
 ---
 
 # funky-forge
@@ -82,9 +82,10 @@ One path, variable depth: every project runs the same four phases.
 
 ## Money and numbers
 
-- Run `funky-forge calc --write` before the gate, never after approval: writing the table changes
-  the body, so `check` reports `APPROVED_CONTENT_CHANGED` while the approval still stands. `stale` is
-  the command that revokes it.
+- Run `funky-forge calc --write` before the gate, never after approval: on an `approved` estimate the
+  write refuses with exit `2` when it would move the body the approval covers, and `--force` is the
+  deliberate repricing path that writes it anyway and prints `APPROVED_CONTENT_CHANGED`. `stale` is
+  the command that revokes the approval.
 - Never state a price the estimate does not compute. Explain the range, not one number.
 - TCO is separate from the price and never added to it.
 

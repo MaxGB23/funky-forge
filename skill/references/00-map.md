@@ -66,7 +66,7 @@ dependent `stale`, leaving one that was never approved untouched.
 | `funky-forge check <phase> [--json] [--strict]` | Validates schema, dependencies, hash, gate report, arithmetic, consistency; read-only | `0` pass, `1` fail |
 | `funky-forge approve <phase> --by <name> [--dry-run] [--force] [--json]` | Writes `status: approved`, `approved_by`, `approved_at`, `approved_hash` after the same check `check` runs | `0` written, `1` refused |
 | `funky-forge stale <phase> [--dry-run] [--json]` | Revokes the approval and marks every approved dependent `stale`; a never-approved one is left untouched and reported `unchanged` | `0` written, `1` refused |
-| `funky-forge calc [--write] [--json]` | Recomputes the estimate | `0` ok, `1` invalid input |
+| `funky-forge calc [--write] [--force] [--json]` | Recomputes the estimate | `0` ok, `1` invalid input, `2` a write an approval covers |
 
 `check --json` returns `{ ok, phase, bodyHash, errors, warnings }`. `bodyHash` is the value
 `approve` writes into `approved_hash`; never compute it yourself. `--strict` turns warnings into
