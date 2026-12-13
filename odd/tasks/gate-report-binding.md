@@ -1,7 +1,7 @@
 # gate-report-binding — the review report carries the fingerprint of what it reviewed
 
-Issue #82. Revision 2, after two blind judges (J1, `PAIR`, round 1) showed the first revision's `S3` and `S4`
-inverted or unimplementable. What changed, and why, is in `L3`.
+Issue #82. Revision 3, after two blind judges per round (`J1`, `PAIR`, rounds 1 and 2 — the cap of this family).
+What each round refuted, and why the spec reads as it does, is in `L3` and `L4`.
 
 ## Specs
 

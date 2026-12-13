@@ -111,3 +111,15 @@ will look like a typo to the tool and like a version break to the user.
 
 **Open at the session**: the field's name, whether it replaces or complements the package version, and what a
 report with an unknown marker may still be used for.
+
+## B13 — `approve` prints no warnings
+
+**What**: `check` renders warnings; `approve` runs the same evaluation and prints only errors. A gate report with
+no `artifact_hash` is approvable and the user is never told it is unbound — the report is silent at the exact
+moment a human signs off.
+
+**Evidence**: found while proving `S3`'s "never silent" at the approve boundary. The test that wanted to assert the
+warning's presence had to assert its absence instead.
+
+**Open at the session**: whether `approve` prints warnings like `check` does, whether `--strict` should reach it,
+and whether "never silent" is a claim about `check` only — in which case the spec should say so.

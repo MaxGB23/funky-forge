@@ -662,3 +662,12 @@ test('approved_at is the UTC date even where the local calendar has already roll
 
   await rm(dir, { recursive: true, force: true });
 });
+
+test('a gate report with no artifact_hash is approvable, so a legacy project is not locked out', async () => {
+  const document = documentOf('problem', { status: 'draft' });
+  const dir = await project({ files: { brief: document, gate: gateReport('problem', 'PASS', null) } });
+  const result = run(dir, { flags: { by: 'the client' } });
+  assert.equal(result.code, 0, result.stderr);
+  assert.match(await artifactText(dir), /status: approved/);
+  // The warning itself is rendered by `check`; `approve` prints none of them, which is backlog B13.
+});

@@ -89,8 +89,13 @@ export function validateGateReport({ text, phase, file }) {
   // made (malformed, quoting what it says), and a well-formed different one is a body that moved (stale,
   // reported where the artifact's hash is known). The warning never quotes a hash, because a value pasted
   // after the review attests a review nobody ran.
-  const artifactHash = typeof data.artifact_hash === 'string' ? data.artifact_hash.trim() : '';
-  if (artifactHash === '') {
+  const recorded = data.artifact_hash;
+  const artifactHash = typeof recorded === 'string' ? recorded.trim() : '';
+  if (artifactHash === '' && recorded !== undefined && recorded !== null) {
+    // Present and not a string: a number, a list, a bare word YAML parsed into something else. That is a
+    // report this tool cannot read, not a report that predates the binding.
+    errors.push(issue('GATE_REPORT_MALFORMED', `${file}: artifact_hash must be sha256:<64 lowercase hex>, found ${JSON.stringify(recorded)}`, file));
+  } else if (artifactHash === '') {
     warnings.push(
       issue(
         'GATE_REPORT_UNBOUND',

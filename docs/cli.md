@@ -107,7 +107,7 @@ instead of reporting success on faith. Warnings never block.
 |---|---|
 | `draft`, `in_review`, `stale` | approvable |
 | `approved`, hash matches the body | `ALREADY_APPROVED`, exit `1`; `--force` re-dates it and changes nothing else |
-| `approved`, hash no longer matches, gate report matches the body | approvable: re-approving is the cure for `APPROVED_CONTENT_CHANGED` |
+| `approved`, hash no longer matches, gate report matches the body or carries no `artifact_hash` | approvable: re-approving is the cure for `APPROVED_CONTENT_CHANGED`; a report naming another body is refused |
 | `rejected` | `STATUS_NOT_APPROVABLE`, exit `1`; `--force` does not change it |
 
 The write is surgical: only the four keys change. A document that declares none of `approved_by`,
