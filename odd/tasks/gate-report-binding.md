@@ -12,8 +12,8 @@ describe one body, and it describes the one the newest round read.
 
 **S1b — the limit, stated rather than implied.** The fingerprint is the only round-scoped thing in the file. The
 tool still enforces **every** round on every run: `findings` must equal the count of all headings
-(`src/lib/gate.js:96`), every earlier round's `accepted_risks` id is re-resolved (`:103-107`), and every
-`blocker`/`high` of any round needs an acceptance under `PASS_WITH_RISKS` (`:118-124`). So an acceptance the
+(`src/lib/gate.js:120`), every earlier round's `accepted_risks` id is re-resolved (`:126-134`), and every
+`blocker`/`high` of any round needs an acceptance under `PASS_WITH_RISKS` (`:144-146`). So an acceptance the
 human signed for an older body keeps satisfying the new one. This change does not fix that, and it must not be
 read as if it did: per-round binding is row `B11` of `odd/backlog.md`, with an owner.
 
@@ -22,7 +22,14 @@ read as if it did: per-round binding is row `B11` of `odd/backlog.md`, with an o
 `BLOCK` report still reads as a block with its findings, and `approve`'s `APPROVAL_GATE_FAILED.codes` keeps the
 same order. `T1` asserts the order, not only the code.
 
-**S3.** A report with **no** `artifact_hash` is a **warning**, `GATE_REPORT_UNBOUND`, not an error. The gate still
+**S3.** A report with **no** `artifact_hash` is a **warning**, `GATE_REPORT_UNBOUND`, not an error. The
+warning names **both** causes — a report written before `0.3.0`, and a report whose author was never told to record
+one, which is the default state of a new project because no command writes the key and no shipped template carries a
+gate report.
+
+**S3b.** A value that is **present but not** `sha256:<64 lowercase hex>` — empty, a number, a short hash — is an
+**error**, `GATE_REPORT_MALFORMED`, quoting what the report carries. It arrived as `d8eadf1` after a reviewer found
+that a numeric value fell into the warning branch, and it is blocking: `approve` cannot clear it. The gate still
 passes: the tool cannot know what it cannot see, and an error would brick every project whose reports predate this
 release, leaving hand-writing the key as the only route — the fabrication this change exists to prevent. The
 warning names the field, says a report written before `0.3.0` does not carry it, says what to do at the next
@@ -55,13 +62,13 @@ captures to `package.json`, so a pack cannot ship `0.3.0` while the manual print
 
 | ID | Specs | What | Commit |
 |---|---|---|---|
-| T1 | S1, S2, S3 | RED tests: a draft whose report names an older body fails with `GATE_REPORT_STALE` naming both hashes; a report with no key passes with `GATE_REPORT_UNBOUND`; a `BLOCK` report reports `BLOCK_VERDICT` **before** the fingerprint; a matching report is silent | — |
-| T2 | S1, S2, S3 | The key and its warning in `validateGateReport`; the comparison after the verdict checks, where `evaluate` already computes the body hash | — |
-| T3 | S4 | The existing approve test gains its second case (a warning does not block), and the four pages tell the truth about the third state. No code change expected; if a test needs one, that is a finding to record | — |
-| T4 | S5, S6 | The eight documentation surfaces, the `0.3.0` bump, and the test that pins the three `docs/cli.md` captures to the manifest | — |
-| J1 | S1-S6 | Judgment: `PAIR`, two blind judges, `before-code`. Rounds 1 and 2 spent — the cap of this family — so this row closes with the adjudication in `L3` and `L4` | — |
-| J2 | S1-S6 | Judgment: `PAIR` on the pull request's claims | — |
-| J3 | S1-S6 | Judgment: `SINGLE` closing audit when every `T*` row is done | — |
+| T1 | S1, S2, S3 | RED tests: a draft whose report names an older body fails with `GATE_REPORT_STALE` naming both hashes; a report with no key passes with `GATE_REPORT_UNBOUND`; a mangled value is `GATE_REPORT_MALFORMED`; a `BLOCK` report reports `BLOCK_VERDICT` first | done — `866165f` |
+| T2 | S1, S2, S3 | The key and its three branches in `validateGateReport`; the comparison last in `evaluate`, after the verdict checks | done — `866165f`, corrected in `d8eadf1` |
+| T3 | S4 | The approve case and the four pages; no code change expected | done — `37f8c4b`; no code change was needed, and the legacy-report test was replaced in `3b4a041` |
+| T4 | S5, S6 | Eight documentation surfaces, `0.3.0`, and the test pinning the manual's captures to the manifest | done — `37f8c4b` |
+| J1 | S1-S6 | Judgment: `PAIR`, two blind judges, `before-code` | done — rounds 1 and 2, cap spent, `L3` and `L4` |
+| J2 | S1-S6 | Judgment: `PAIR` on the pull request's claims | done — round 1 refuted three of my claims (`L5`), round 2 returned zero rows |
+| J3 | S1-S6 | Judgment: `SINGLE` closing audit | done — seven findings, all corrected in `L7` |
 
 ## Log
 
@@ -117,3 +124,18 @@ loop renders every warning on the success path. Row `B13` of the backlog was bui
 with the reason in its place; the test comment that repeated it is corrected. The other two: `--strict` promotes
 `GATE_REPORT_UNBOUND` to an error, so "still passes" needed its qualifier, and `B11` promised an owner it did not
 name. All three were mine, and all three were caught by a judge reading the branch instead of my summary of it.
+
+**L6** — Delivery. Branch `fix/gate-report-binding`, PR #86, merged as `6431ed4`; the `0.3.0` manifest, the skill
+and the manual move together and a test pins the manual to them. The change also introduces `odd/backlog.md` with
+rows `B1`-`B12`, which this record does not otherwise describe: it is a queue of undecided proposals, not part of
+this feature.
+
+**L7** — J3, the `SINGLE` closing audit, found seven things and one of them was about the delivery process itself: the
+commit that closed this record was never pushed, so the merged branch's table read `—` for every row and its log
+ended at `L5`. A record that says "done" while the delivery says otherwise is the failure this audit exists to
+catch. The rest: `S3`'s warning named one cause when there are two — nothing writes `artifact_hash`, so the default
+state of a **new** report is unbound, and the message called that "written before 0.3.0"; the third state
+(`GATE_REPORT_MALFORMED`) shipped in `d8eadf1` without a spec and now has `S3b`; `S1b`'s citations drifted by the
+24 lines this feature inserted and now point at the delivered tree; and the audit asked, in its own words, whether
+part of issue #82 is still true — it is, for a report that omits the key, and the issue carries a comment saying so
+rather than a silent closure.
