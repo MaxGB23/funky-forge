@@ -34,6 +34,10 @@ Acámbaro is not a client with a cloud budget: review depth, artifact size and t
 money at stake and the risk, never habit. **A flow that makes a small project eternal is a defect of the method,
 not proof of care.**
 
+Which of the two does what: **risk decides how deep, the money at stake decides how many rounds that depth may
+run.** A high-value project with no risk signal does not get a heavier review; it gets a larger correction budget.
+That is what keeps this page compatible with the RFC's "risk, not project size or an arbitrary threshold".
+
 ## The filter
 
 One question decides: **does this make a price more defensible, or the method harder to break by accident?**
@@ -73,6 +77,25 @@ Each one settled a real decision. The decision is the proof; the sentence alone 
 11. **Prove the experience with someone who is not the author.** Simulated runs by subagents across three
     complexities, including one operator outside tech, documented as evidence that the method adapts to each
     person, team and project — never as a testimonial.
+
+## Decisions this page leaves open
+
+Written on 2026-12-13, after an advisory read the page against the code. Naming these is the honest alternative to
+letting a session re-derive them — and to asking this page a question it structurally cannot answer.
+
+1. **Where the tool refuses and where it corrects.** For `calc --write` on an approved estimate, both "refuse" and
+   "revoke" claim this page, and the filter cannot choose. What decides is architectural: one writer per effect
+   (`docs/architecture.md`, invariant 2). Owner: issue #73.
+2. **Money against risk signal.** Resolved above, in *The scale*: risk sets depth, money sets the loop budget.
+   Owner: closed here; the trigger list still has no money term, and does not need one.
+3. **Who owns the fourth round** — the machine (invariant 2, executable) or the human (invariant 3, never answer
+   for them). The gate report is not round-aware, so the machine cannot enforce it yet. Owner: `B1` with `B11`.
+4. **Which reader the error bytes serve first** — the agent (coherence, parseable shapes) or the person
+   (one human sentence per code). Both claim purpose 2. Owner: `B3` with `B4`.
+5. **How much evidence is enough** to satisfy invariant 11. The admissibility list is the missing definition:
+   who is at the keyboard, what they were given, which failures count, what is published. Owner: `B2`.
+6. **The cost of the third audience** against invariant 7 — translations, a maintained glossary and scenario kits
+   are surface one maintainer pays for. Owner: `B10`, and a translation decision nobody has made.
 
 ## Non-goals
 
