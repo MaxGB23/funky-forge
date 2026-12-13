@@ -28,7 +28,7 @@ funky-forge --version
 | Targets | `agents` → `.agents/skills/funky-forge/`, `claude` → `.claude/skills/funky-forge/` |
 | Detection | `.claude/` means Claude; `.agents/skills/`, `.opencode/`, `.codex/` mean shared; both → exit `2` with `TARGET_AMBIGUOUS` and the exact re-run commands; neither → shared with a notice |
 | Writes | Inside the target directory only, plus the opt-in pointer |
-| Version | The pack declares the version of the binary that shipped it, so a stale copy is recognizable. A clean install says one line, `Installed · .agents/skills/funky-forge (0.2.0)`; a second run says `Current · …` and writes nothing |
+| Version | The pack declares the version of the binary that shipped it, so a stale copy is recognizable. A clean install says one line, `Installed · .agents/skills/funky-forge (0.3.0)`; a second run says `Current · …` and writes nothing |
 | Divergent copy | An older copy, a copy with local changes on the version it declares, or one that declares no version is a decision. On a terminal `install` asks with each answer labelled, `[1]` keeps the copy (the default) and `[2]` replaces it, saying when that discards local changes. Without a terminal it exits `2` with a `reason:` naming the path, the versions and the fact that stdin is not a terminal. `--force` replaces without asking |
 | Newer copy | Refused with exit `1`, both versions named: an installed protocol cannot be older than its validator. `--force` performs the downgrade |
 | Pointer | `--with-pointer` appends one marked block to `AGENTS.md` (shared) or `CLAUDE.md` (Claude) and refuses a second (`POINTER_EXISTS`) |
@@ -43,7 +43,7 @@ funky-forge --version
   "target": "agents",
   "destination": ".agents/skills/funky-forge",
   "state": "older",
-  "version": { "installed": "0.0.9", "shipped": "0.2.0" },
+  "version": { "installed": "0.0.9", "shipped": "0.3.0" },
   "written": 18,
   "unmodified": 0,
   "pointer": null
@@ -52,7 +52,7 @@ funky-forge --version
 
 `state` is one of `absent`, `identical`, `incomplete` (files missing, none of the present ones
 differing), `older`, `newer`, `edited` (same version, different bytes) or `unversioned`. Missing files
-are completed without asking (`Completed · … (0.2.0, 2 file(s) added)`): an interrupted copy is not
+are completed without asking (`Completed · … (0.3.0, 2 file(s) added)`): an interrupted copy is not
 divergence. The version is read from the installed `SKILL.md`, never from the local `package.json`, so a
 copy that travelled by hand still says what it is.
 
@@ -66,7 +66,8 @@ the internal language; `--proposal-language` defaults to it. An existing `.funky
 ### `check <phase>`
 
 Read-only by design: there is no `--fix`. Always returns `bodyHash`, including for a draft — it is
-the value `funky-forge approve` writes into `approved_hash` at approval.
+the value `funky-forge approve` writes into `approved_hash` at approval, and the one a gate report
+records as `artifact_hash` when its review runs.
 
 | Area | Codes |
 |---|---|
@@ -77,7 +78,7 @@ the value `funky-forge approve` writes into `approved_hash` at approval.
 | Content | `PLACEHOLDER_FOUND`, `TEMPLATE_COMMENT` (warning), `NFR_INCOMPLETE`, `TABLE_ROW_SHAPE`, `TABLE_ROW_WRAPPED` |
 | Cross-artifact | `MISSING_MAPPING`, `UNDEFINED_COMPONENT`, `COMPONENT_NOT_ESTIMATED`, `COMPONENT_ONLY_OPTIONAL` (warning), `PRICE_MISMATCH`, `ARITHMETIC_MISMATCH` |
 | Estimate | `RATE_MISSING`, `PRICING_MISSING`, `BLOCK_INVALID`, `BLOCK_ORDER_INVALID`, `BLOCK_DUPLICATE`, `CONTINGENCY_OUT_OF_BAND`, `MARGIN_MISSING`, `TCO_MISSING`, `CURRENCY_MISMATCH`, `MARKET_REFS_MISSING` (warning) |
-| Gateway | `GATE_REPORT_MISSING`, `GATE_REPORT_MALFORMED`, `BLOCK_VERDICT`, `RISK_NOT_ACCEPTED`, `RISK_REASON_MISSING` (warning) |
+| Gateway | `GATE_REPORT_MISSING`, `GATE_REPORT_MALFORMED`, `GATE_REPORT_UNBOUND` (warning), `GATE_REPORT_STALE`, `BLOCK_VERDICT`, `RISK_NOT_ACCEPTED`, `RISK_REASON_MISSING` (warning) |
 
 `--json` prints one object:
 
@@ -106,7 +107,7 @@ instead of reporting success on faith. Warnings never block.
 |---|---|
 | `draft`, `in_review`, `stale` | approvable |
 | `approved`, hash matches the body | `ALREADY_APPROVED`, exit `1`; `--force` re-dates it and changes nothing else |
-| `approved`, hash no longer matches | approvable: re-approving is the cure for `APPROVED_CONTENT_CHANGED` |
+| `approved`, hash no longer matches, gate report matches the body | approvable: re-approving is the cure for `APPROVED_CONTENT_CHANGED` |
 | `rejected` | `STATUS_NOT_APPROVABLE`, exit `1`; `--force` does not change it |
 
 The write is surgical: only the four keys change. A document that declares none of `approved_by`,

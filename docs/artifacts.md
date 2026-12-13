@@ -57,9 +57,11 @@ An artifact cannot be `approved` while a dependency is not (`DEPENDENCY_NOT_APPR
 `funky-forge approve <phase> --by "<who>"` writes the approval: `status: approved`, the approver, the
 UTC date, and the `approved_hash` the same evaluation computed over the normalized body. It refuses on
 any error the evaluation reports except `APPROVED_CONTENT_CHANGED` and `STALE_ARTIFACT`, which are the
-two states re-approving clears. The write touches only those four keys, and the file is read back and
-the hash re-verified before the command reports success. Nothing writes the approval keys by hand any
-more.
+two states re-approving clears. A gate report whose `artifact_hash` names a different body is not a
+third one: `GATE_REPORT_STALE` is an error like any other, so approval is refused and cannot clear it.
+The report describes a body this artifact no longer is, and only a new review binds the current one.
+The write touches only those four keys, and the file is read back and the hash re-verified before the
+command reports success. Nothing writes the approval keys by hand any more.
 
 `funky-forge stale <phase>` revokes: `status: draft` with the three `approved_*` keys removed, and
 every **approved** dependent marked `status: stale`, transitively. A dependent that was never approved
@@ -110,6 +112,7 @@ reviewer: design
 date: 2026-10-22
 findings: 2
 not_verified: []
+artifact_hash: sha256:<the bodyHash the review saw>
 accepted_risks:
   - finding: R3-F1
     severity: high
@@ -127,6 +130,11 @@ Rules the CLI enforces:
 
 - `phase` matches the artifact, `verdict` is `PASS`/`PASS_WITH_RISKS`/`BLOCK`, `depth` is
   `light`/`deep`, `reviewer` and `date` are present, `not_verified` is a list even when empty.
+- `artifact_hash` is the fingerprint of the body the **latest round** reviewed, in the same shape as
+  `approved_hash`. A report that omits it still passes and warns `GATE_REPORT_UNBOUND` (under `--strict` that warning
+  becomes an error, which is the flag doing its job — the way back is a review, not a flag); a value that is
+  not that shape is `GATE_REPORT_MALFORMED`; a well-formed value naming another body is
+  `GATE_REPORT_STALE`.
 - `findings` equals the number of **level-three** headings. Deeper headings (`####`) are notes.
 - Each heading parses as `### F<id> - Severity: <blocker|high|medium|low>`; anything else is
   `GATE_REPORT_MALFORMED`.

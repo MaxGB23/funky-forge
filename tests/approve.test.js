@@ -592,6 +592,29 @@ test('an approved artifact whose hash no longer matches is approvable: re-approv
   await rm(dir, { recursive: true, force: true });
 });
 
+test('an artifact whose gate report names another body is not approvable: GATE_REPORT_STALE is not cleared by approval', async () => {
+  const dir = await project();
+  const before = await artifactText(dir);
+  // A well-formed fingerprint of a body this artifact never had: the report reviewed something else.
+  await writeFile(join(dir, '.funky-forge/gates/1-problem.md'), gateReport('problem', 'PASS', ZERO_HASH), 'utf8');
+
+  const result = run(dir, { flags: { by: 'the client' } });
+
+  assert.equal(result.code, 1);
+  assert.equal(
+    result.out,
+    ['funky-forge approve - problem', '  error: APPROVAL_GATE_FAILED: the artifact did not pass the gate: GATE_REPORT_STALE', '1 error(s)', ''].join('\n'),
+  );
+  assert.match(
+    result.err,
+    /^ {2}GATE_REPORT_STALE: \.funky-forge\/gates\/1-problem\.md: artifact_hash is sha256:0{64} but the body now hashes to sha256:[0-9a-f]{64};/m,
+  );
+  // Nothing was written: approval is the last resort, not a way past a report of another body.
+  assert.equal(await artifactText(dir), before);
+
+  await rm(dir, { recursive: true, force: true });
+});
+
 test('a rejected artifact is refused as STATUS_NOT_APPROVABLE, and --force does not change it', async () => {
   const document = documentOf('problem', { status: 'rejected' });
   const dir = await project({ files: { brief: document } });

@@ -63,6 +63,7 @@ verdict is BLOCK.
 verdict: PASS | PASS_WITH_RISKS | BLOCK
 depth: light | deep
 escalation_reason: null | "..."
+artifact_hash: sha256:...   # the bodyHash `check --json` reported when this review ran
 findings:
   - id: F1
     severity: blocker | high | medium | low
@@ -73,6 +74,11 @@ findings:
 not_verified:
   - "..."
 ```
+
+`artifact_hash` is the fingerprint of the body the review read: a well-formed value naming another
+body is `GATE_REPORT_STALE`, and a report without one warns `GATE_REPORT_UNBOUND` and still passes.
+It proves correspondence, not diligence: the report describes this body, and nothing about whether
+the review was done well.
 
 ## Verdicts
 
@@ -97,6 +103,7 @@ date: 2026-10-22
 findings: 1
 not_verified: []
 accepted_risks: []
+artifact_hash: sha256:...
 ---
 ```
 
