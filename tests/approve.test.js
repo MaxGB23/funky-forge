@@ -664,8 +664,10 @@ test('approved_at is the UTC date even where the local calendar has already roll
 });
 
 test('a gate report with no artifact_hash is approvable, so a legacy project is not locked out', async () => {
-  const document = documentOf('problem', { status: 'draft' });
-  const dir = await project({ files: { brief: document, gate: gateReport('problem', 'PASS', null) } });
+  // No gate is written by the helper: it would bind the report to the body, and the state under test is the
+  // report that carries no fingerprint at all.
+  const dir = await project({ gates: [] });
+  await writeFile(join(dir, '.funky-forge/gates/1-problem.md'), gateReport('problem', 'PASS', null), 'utf8');
   const result = run(dir, { flags: { by: 'the client' } });
   assert.equal(result.code, 0, result.stderr);
   assert.match(await artifactText(dir), /status: approved/);
