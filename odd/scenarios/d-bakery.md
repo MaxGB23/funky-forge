@@ -7,6 +7,8 @@ write down "150" and I do not know if that was the deposit or the total. Two wee
 for the same Saturday I had already promised forty pieces of pan dulce for a wedding. I did not write either one down
 until Thursday. I could not do both and I had to call the wedding client and explain.
 
+**How much work there is.** In a normal week people order between five and ten cakes; in May, with the graduations, up to twenty. The shop itself sells about a hundred and twenty pieces of bread a day, more on Sundays.
+
 **Prices.** I know my prices by heart, but the cake ones I invent at the moment, depending on how the person asks. I
 have a feeling I charge too little to the ones who seem poor and I lose money on them, and I charge more when I feel
 brave. My nephew says I should write them down. I do not know what to charge for a cake that takes me two days.

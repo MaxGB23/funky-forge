@@ -88,3 +88,30 @@ Frozen hashes for the run, recorded before any character reads them:
 `d-bakery.md` `sha256:998ce0ad31c28a2e37ad2cf072d3e2fc508fe9941843741aa7737913a2a42c82`,
 `e-distributor.md` `sha256:c97ce53de6f90a98c83f9a4edee37af0348366796747a3b251036aa5a0bce785`.
 Round 2 of `J1` reads these bytes; a different hash means the brief changed and the round is void.
+
+**L5** — `J1` round 2 (`jd-judge-b`, `mxn0egq1-8-po51`) verified the hashes against `L4` (no mismatch, round valid) and
+found six things. The one that matters most is mine, and it was introduced **by the round-1 correction**:
+
+- **`JD-B-001` CRITICAL** — E's want was three workstreams, not two: route planning, proof of delivery **and invoicing**.
+  `project-c.md:17-21` names two, and `project-c.md` never says "invoice". The round-count delta would then be scope,
+  not the stranger, and `S9` dies. Invoicing is removed.
+- **`JD-B-002` WARNING** — invented constraints: a dispatcher of fourteen years, a driver who refuses passwords, a 2018
+  Windows 10 machine. None of it is in the measured scenario, so E's design findings would differ from C's for a
+  reason that is neither the stranger nor the method. All removed.
+- **`JD-B-003` WARNING** — E handed the character the "driver calls in sick and the day stops" case, which
+  `project-c.md:30` records as something run C's review had to **discover**. Handing it over pre-empts the finding.
+  Removed.
+- `JD-B-004` SUGGESTION — D's "two or three weeks" reads as an effort envelope. Kept deliberately: it is the client's
+  deadline, the same class of fact as a budget, and a price without a deadline is unbounded. Named here so the choice
+  is on the record.
+- `JD-B-005` SUGGESTION — D carried no order volume, so a price would rest on guessed throughput. Added: five to ten
+  cakes a week, up to twenty in May, about a hundred and twenty pieces of bread a day.
+- `JD-B-006` WARNING — `L4` claimed a reconciliation the file did not have. This entry is the correction of that claim:
+  round 1 was not complete, and the reason is that I added a workstream while removing a header.
+
+Frozen hashes for the run, replacing `L4`'s, which are **void** — those bytes are not what a character will read:
+`d-bakery.md` `sha256:6a07bdd73dac65d8235ab7ce2d783fc0d0706df1c875551bb928a110720d0cc9`,
+`e-distributor.md` `sha256:b8c35d48f5a9be941045c31902113326db1311d6018d27751549f0793ed3006e`.
+
+Two rounds are spent. A third is the owner's decision, and the argument for one is concrete: round 1's correction
+introduced a CRITICAL, so the author's reading of his own brief has now failed twice.
