@@ -22,6 +22,8 @@ function docsFiles() {
       else if (entry.name.endsWith('.md')) files.push(path);
     }
   };
+  // docs/images/ holds local-only image prompts the repository stopped tracking on purpose; a page
+  // there is not published, so it cannot be reached and must not be counted as one that should be.
   walk('docs');
   return files;
 }
@@ -113,7 +115,7 @@ test('every document under docs/ is reachable from the README', () => {
     for (const entry of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
       const path = `${dir}/${entry.name}`;
       if (entry.isDirectory()) walk(path);
-      else if (entry.name.endsWith('.md')) pages.push(path);
+      else if (entry.name.endsWith('.md') && !path.startsWith('docs/images/')) pages.push(path);
     }
   };
   walk('docs');
