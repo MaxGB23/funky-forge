@@ -27,6 +27,9 @@ on:
 
 permissions:
   contents: read
+  # The policy job reads the labels the pull request has, and a token scoped to contents alone cannot
+  # see them: a token scoped to contents alone answers 403 and the gate fails closed on every pull request.
+  pull-requests: read
 
 jobs:
   test:

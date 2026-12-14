@@ -87,7 +87,14 @@ export async function labelsFromApi({ repository, number, token, fetchImpl = fet
  */
 export async function runWithFreshLabels(env = {}, stdout = process.stdout, stderr = process.stderr, options = {}) {
   const { PR_NUMBER: number, GITHUB_REPOSITORY: repository, GITHUB_TOKEN: token } = env;
-  if (!number || !repository || !token) return run(env, stdout, stderr);
+  // CI is the presence of a pull request to read. A run that has one but no token cannot read, and
+  // falling back to the payload there would accuse the author of a label the run never saw.
+  if (!number && !repository) return run(env, stdout, stderr);
+  if (!token) {
+    stderr.write(`pr-policy: could not read the labels of pull request #${number ?? '(no number)'}: no GITHUB_TOKEN in the environment\n`);
+    stderr.write('pr-policy: the event offered none it could be trusted with; see CONTRIBUTING.md\n');
+    return 1;
+  }
 
   let labels;
   try {

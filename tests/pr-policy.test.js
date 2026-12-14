@@ -142,3 +142,17 @@ test('the workflow reads the labels instead of trusting the event payload', () =
   );
   assert.match(workflow, /PR_NUMBER:/, 'the policy job does not tell the script which pull request to read');
 });
+
+test('a CI environment without a token is a failed read, never a missing label', async () => {
+  const err = capture();
+  const code = await runWithFreshLabels(
+    { PR_BODY: 'Closes #1', PR_LABELS: '', PR_HEAD_REF: 'fix/one-line', PR_NUMBER: '99', GITHUB_REPOSITORY: 'owner/repo' },
+    capture(),
+    err,
+    { fetchImpl: async () => { throw new Error('must not be reached without a token'); } },
+  );
+
+  assert.equal(code, 1, 'a gate that cannot read must not pass');
+  assert.ok(!/no type:\* label/.test(err.text), 'a gate that could not read accused the author of a label it never saw');
+  assert.match(err.text, /no GITHUB_TOKEN/, err.text);
+});

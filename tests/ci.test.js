@@ -114,6 +114,11 @@ test('the contribution policy reads the labels the pull request has, and only on
   assert.match(WORKFLOW, /run:\s*node scripts\/check-pr-policy\.js/, 'the job runs no policy check');
   assert.match(WORKFLOW, /github\.event_name == 'pull_request'/, 'the policy job would fail on a push');
   assert.match(WORKFLOW, /PR_NUMBER:.*pull_request\.number/, 'the job does not say which pull request to read');
+  assert.match(
+    WORKFLOW,
+    /pull-requests:\s*read/,
+    'the job reads pull requests with a token scoped to contents alone, which answers 403',
+  );
   assert.ok(
     !WORKFLOW.includes('labels.*.name'),
     'the job is back to the payload snapshot, which reported a violation nobody caused on three real pull requests',
