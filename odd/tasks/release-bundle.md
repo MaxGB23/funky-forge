@@ -40,12 +40,13 @@ rate (`src/lib/estimate.js:47-50`) and warns `MARKET_REFS_MISSING` only for `mar
 (`src/lib/crosscheck.js:195-198`).
 
 **S4 — the rule's evidence.** The distributor scenario is re-run offline from its frozen brief
-(`odd/scenarios/e-distributor.md`) under S3 and S9 — a fresh practitioner and fresh review sessions — and the
-outcome is an addendum to `docs/validation/run-e.md` written from its transcript: an explicit rate decision with
-its basis, `calc` prices it, `check estimate` exits `0`, and a fresh commercial reviewer raises no finding
-against the rate; `not measured` wherever the runtime reported nothing. Run E's own transcripts were never
-committed and its isolated directory is gone (`L2`), so the re-run starts from the frozen brief, not from those
-artifacts.
+(`odd/scenarios/e-distributor.md`) under S3 — the rate rule only; the stopping rule of S9 is exercised later by
+F and G after `T8` — with a fresh practitioner and fresh review sessions, on the candidate tarball built from
+the commit that carries `T2`, installed in an isolated directory. Its outcome is an addendum to
+`docs/validation/run-e.md` written from the transcript: an explicit rate decision with its basis, `calc` prices
+it, `check estimate` exits `0`, and a fresh commercial reviewer raises no finding against the rate; `not
+measured` wherever the runtime reported nothing. Run E's own transcripts were never committed and its isolated
+directory is gone (`L2`), so the re-run starts from the frozen brief, not from those artifacts.
 
 **S5 — the report names the body it reviewed; the approval binds the body that stands (#106).** A gate report
 keeps recording the fingerprint of the body its latest round reviewed (`odd/tasks/gate-report-binding.md:8-12`).
@@ -75,8 +76,9 @@ the body the fix stands on — needs no `accepted_risks` entry, and the decision
 that hash equals the standing body's hash, the same binding S6 gives an acceptance; the form documented at
 `skill/references/revision.md:117` ("fixed in a later revision") gains the hash. The parser reads the decision
 from the finding's block, which runs from its `###` heading to the next heading of level three or shallower
-(`####` headings are notes inside the block, `skill/references/revision.md:120-121`). A finding neither resolved
-for the standing body nor accepted stays `RISK_NOT_ACCEPTED`. (b) *Heading message:* the `GATE_REPORT_MALFORMED`
+(`####` headings are notes inside the block, `skill/references/revision.md:120-121`). A `fixed in <value>` whose
+value is not `sha256:<64 lowercase hex>` is `GATE_REPORT_MALFORMED`, the treatment S6 gives a malformed
+`body_hash`. A finding neither resolved for the standing body nor accepted stays `RISK_NOT_ACCEPTED`. (b) *Heading message:* the `GATE_REPORT_MALFORMED`
 message at `src/lib/gate.js:114` names the forms the regex at `src/lib/gate.js:13` accepts,
 `### F<id> - Severity: <level>` and `### R<round>-F<id> - Severity: <level>`, and
 `skill/references/schemas/artifacts.md:75-79` gains the round-prefixed form already documented at
@@ -102,8 +104,9 @@ upgrade step. The rows this settles are `odd/backlog.md:91` (B8) and `:125` (B12
 every round: the default cap is **two review rounds per phase**; a third round and any further one is the human's
 decision, recorded in the project's `decisions.md` with its reason; a phase stops when a round returns no new
 `blocker`/`high` finding (earlier ones resolved or accepted). It covers `PASS_WITH_RISKS` rounds, where
-`:146-150` covers only two `BLOCK`s; a feature document records the cap for its own rounds; the sentence in
-`docs/method.md:125-128` ("a deep phase can take two or three") is brought to the same rule. The numbers it rests
+`:146-150` covers only two `BLOCK`s; a feature document records the cap for its own rounds; the other two
+copies of the old rule — `docs/method.md:125-128` ("a deep phase can take two or three") and the BLOCK-only
+`## Convergence` at `docs/method.md:76-81` — are brought to the same rule. The numbers it rests
 on: run C's 16/9/5/4 = 34 reviews (`docs/validation/project-c.md:34-37,115`); run D's 1/2/2/2 = 7 rounds
 (`docs/validation/run-d.md:21-22`); run E's 1/2 with the estimate stopped (`docs/validation/run-e.md:14-18`). The
 judge family's two-round cap counts judged plan and claim rounds, a different instrument, and both leave the third
@@ -114,13 +117,13 @@ writes the answer into the backlog row's correction.
 **read from the runtime and never estimated**, with the command recorded, and `not measured` written plainly with
 what would measure it when the runtime reports nothing; money at a declared rate; how many gate rounds each
 artifact took and how many corrections; `check` failures by error code; rounds per phase with the findings
-sequence; the commands issued and their exit codes; the run identity (brief hash, package version, harness and
-model, prompt set). A cell no run recorded reads `not recorded`; a measure the runtime did not report reads
-`not measured`. The record lands in `docs/validation/index.md`, the measurement page B2 S8 named
+sequence; the commands issued and their exit codes; the run identity (brief hash, package version, candidate
+commit and tarball hash, harness and model, prompt set). A cell no run recorded reads `not recorded`; a measure
+the runtime did not report reads `not measured`. The record lands in `docs/validation/index.md`, the measurement page B2 S8 named
 (`odd/tasks/b2-simulated-runs.md:36-39`). It is written now and captured by F and G; D and E are not retrofitted:
 their rounds and findings go in as their pages record them (`docs/validation/run-d.md:16-24`,
 `docs/validation/run-e.md:14-18`), run D's wall clock is its one sitting (`docs/validation/run-d.md:26`), run E's
-and run C's wall clock are `not recorded`, and tokens and money are `not measured` (`docs/validation/run-d.md:26-28`,
+and run C's wall clock are `not recorded`, and tokens and money are `not measured` (`docs/validation/run-d.md:26-28,88`,
 `docs/validation/run-e.md:81`).
 
 **S11 — B2's record is completed.** `odd/tasks/b2-simulated-runs.md` records the commit that holds each task's
@@ -133,7 +136,8 @@ limit. `docs/validation/index.md` carries the cost table (`odd/tasks/b2-simulate
 `skill/SKILL.md:76-80`), B6 (#73, #74, #77 and #78 closed; #73 shipped in `docs/releases/0.3.1.md:1-6,44`) and B9
 (#101 closed, the test at `tests/docs.test.js:108`) are removed with a line saying why; B1's premise that the
 method "never says when to stop" is corrected against `skill/references/revision.md:144-150` and the cap answer;
-the rows this plan delivers (B1, B8, B11, B12, B14, and B2's remainder) point at this document. Issue states read
+the opening line that still waits behind #82 (`odd/backlog.md:8`) is corrected too; the rows this plan delivers
+(B1, B8, B11, B12, B14, and B2's remainder) point at this document. Issue states read
 from the GitHub API on 2026-12-14 (`L2`); the older repository rows that still say "parked by the owner" for #80
 (`odd/backlog.md:79`) are stale records this task removes.
 
@@ -153,7 +157,8 @@ pages are `docs/validation/run-f.md` and `run-g.md`.
 **S14 — run G's design and measures.** G is designed so the domain expert holds knowledge the agent lacks: the
 human contributes the facts rather than carrying the method. What is measured: the human-contributed facts in the
 assumptions register and whether the estimate rests on them; the `not_verified` list read against the artifacts —
-each entry counted imprecise when an artifact already states it, precise when no artifact can; price movement
+an entry naming a fact the artifacts already record is counted a defect, and the count is reported beside the
+list; price movement
 across rounds; and whether the human can restate why the price is what it is. Transcript provenance is audited:
 every estimate assumption traces to the brief or to a human turn, never to an agent turn; unprompted method
 vocabulary from the human marks a leaked prior. Error codes are not G's measure: the human never sees them. That
@@ -164,7 +169,10 @@ gate reports (S8) and the manifest stands at `0.3.1` (`package.json:3`). The ver
 pins it — `package.json` and `skill/SKILL.md` (`tests/skill.test.js:78-90`) and the three captures in
 `docs/cli.md` (`tests/docs.test.js:208-218`) — and the release-guard requires tag and manifest to agree
 (`docs/release.md:42-44`). `docs/releases/0.4.0.md` is written before the tag, linked from `docs/release.md:103-104`
-(an unlinked page fails `tests/docs.test.js:138`), and judged by `J4`; the tag is pushed only after S1 holds; the
+(an unlinked page fails `tests/docs.test.js:138`), and judged by `J4`; it names every upgrade step this change
+creates: the `schema`/`method_version` markers on gate reports, the retirement of `GATE_REPORT_STALE`,
+`body_hash` on `accepted_risks` entries, and the body-bound `fixed in sha256:…` resolution. The tag is pushed
+only after S1 holds; the
 sequence is `.agents/skills/release/SKILL.md`: CI stages over OIDC, the owner approves with 2FA, the agent verifies
 what users get and publishes the GitHub Release after the approval (`docs/release.md:3-6`, `docs/release.md:99`).
 
@@ -179,20 +187,20 @@ steps of S2 and none of them. They remain rows of `odd/backlog.md`.
 | T1 | S2 | inline | Open the issues this bundle works under, with what and why (`AGENTS.md` "Issue first, then wait"): the tracking issue(s); #106 is open unlabelled, #109 carries `status:approved`, the other defects and rows have no issue; wait for the maintainer's `status:approved` before any merge | — |
 | T2 | S3 | inline | The rate rule in the skill: `revision.md:175`, `03-estimate.md:84-91`, `schemas/estimation.md:40-49`, `templates/assumptions.md:21-24`, `reviewers/commercial.md:30`, and the fallback row at `docs/method.md:137` | — |
 | T3 | S4 | funky-lakra, isolated `$TEMP` | Re-run the distributor scenario (`odd/scenarios/e-distributor.md`) offline under S3 and S9 with a fresh practitioner and fresh review sessions; record the outcome as the addendum in `docs/validation/run-e.md` | — |
-| T4 | S5, S6, S7, S8 | inline, test-first | RED tests: an older reviewed hash passes `check` and does not block `approve`; an acceptance expires with its body; a resolution bound to another body does not satisfy a high finding and one bound to the standing body does; a malformed heading message names both forms; a report without the markers is refused and the message names file, found, supported and action | — |
+| T4 | S5, S6, S7, S8 | inline, test-first | RED tests: an older reviewed hash passes `check` and does not block `approve`; an acceptance expires with its body; a resolution bound to another body does not satisfy a high finding and one bound to the standing body does; a malformed resolution hash is `GATE_REPORT_MALFORMED`; a malformed heading message names both forms; a missing or wrong `schema`/`method_version` is refused with `SCHEMA_UNSUPPORTED` / `METHOD_VERSION_UNSUPPORTED`, on an artifact and on a gate report, and the message names file, found, supported and action for both codes | — |
 | T5 | S5, S6, S7, S8 | inline, test-first | `src/lib/gate.js`, `src/lib/evaluate.js`, `src/lib/artifact.js`: markers and their messages, `body_hash` on acceptances, body-bound resolutions, the round-prefix heading message, remove `GATE_REPORT_STALE` | — |
-| T6 | S7, S8 | inline | Skill surfaces: `SKILL.md:75`, `revision.md:66,78-81,106,113-126`, `schemas/artifacts.md:58-97`, `00-map.md:12`, `01-problem.md:10`, `02-design.md:9`, `03-estimate.md:10` | — |
-| T7 | S5, S8 | inline | Present-state docs: `docs/artifacts.md:57-137` with the `## Format versions` policy, `docs/cli.md:68-117`, `docs/method.md:27-33`, the amendment of invariant 1 in `docs/philosophy.md:58-59` with its reason, the cross-reference in `docs/release.md` | — |
-| T8 | S9 | inline | The stopping rule in `skill/references/revision.md` `## Convergence` (`:144-150`) and the companion sentence at `docs/method.md:125-128`, with the C/D/E numbers | — |
-| T9 | S12 | inline | Backlog cleanup in `odd/backlog.md`: remove B5, B6, B9; correct B1 and record the cap answer; point delivered rows at this document | — |
+| T6 | S5, S6, S7, S8 | inline | Skill surfaces: `SKILL.md:75`, `revision.md:66,78-81,95-108,113-137`, `schemas/artifacts.md:58-97`, `00-map.md:12`, `01-problem.md:10`, `02-design.md:9`, `03-estimate.md:10` | — |
+| T7 | S5, S6, S7, S8 | inline | Present-state docs: `docs/artifacts.md:57-150` with the `## Format versions` policy, `docs/cli.md:68-117`, `docs/method.md:27-33`, the amendment of invariant 1 in `docs/philosophy.md:58-59` with its reason, the cross-reference in `docs/release.md` | — |
+| T8 | S9 | inline | The stopping rule in `skill/references/revision.md` `## Convergence` (`:144-150`), the companion sentences at `docs/method.md:125-128` and the BLOCK-only `## Convergence` at `docs/method.md:76-81`, with the C/D/E numbers | — |
+| T9 | S12 | inline | Backlog cleanup in `odd/backlog.md`: remove B5, B6, B9; correct B1 and record the cap answer; correct the opening line at `:8`; point delivered rows at this document | — |
 | T10 | S11 | inline + `SINGLE` judge | Complete B2's record: the commits of `odd/tasks/b2-simulated-runs.md` and its `J2` round over the pages and the pull-request bodies, naming the missing transcripts | — |
 | T11 | S13 | inline + blind judge | Author and freeze the briefs for F (`odd/scenarios/f-*.md`) and G (`odd/scenarios/g-*.md`); a blind judge reads each for the B2 S4 leaks; hashes recorded in the log before any run | — |
 | T12 | S10, S13 | funky-lakra, isolated `$TEMP` | Run F — the large company — on the candidate tarball; publish `docs/validation/run-f.md` with the S10 record and its row in `docs/validation/index.md` | — |
 | T13 | S10, S13, S14 | funky-lakra, isolated `$TEMP` | Run G — the domain expert, per S14 — on the candidate tarball; publish `docs/validation/run-g.md` with the S10 record and its row in `docs/validation/index.md` | — |
 | T14 | S10, S11, S13 | inline | `docs/validation/index.md`: the cost table for C, D, E, F and G in the S10 fields, `not recorded` and `not measured` where a run left them so | — |
-| T15 | S15 | inline | Version `0.4.0` in `package.json`, `skill/SKILL.md` and the `docs/cli.md` captures; `docs/releases/0.4.0.md` linked from `docs/release.md:103-104`; `J4` before the tag | — |
+| T15 | S15 | inline | Version `0.4.0` in `package.json`, `skill/SKILL.md` and the `docs/cli.md` captures; `docs/releases/0.4.0.md` with every upgrade step of S15, linked from `docs/release.md:103-104`; `J4` before the tag | — |
 | T16 | S15 | inline + owner 2FA | The release itself: push the tag after `T1`–`T15` are done and `J4` has passed; CI stages; the owner approves with 2FA; verify what users get; publish the GitHub Release after the approval | — |
-| `J1` | S1-S16 | `PAIR`, two blind judges | Judgment: `before-code` on this plan before the first source write — round 1 returned (`L3`), round 2 on the corrections | — |
+| `J1` | S1-S16 | `PAIR`, two blind judges | Judgment: `before-code` on this plan before the first source write — rounds 1 and 2 returned (`L3`, `L4`), cap spent | — |
 | `J2` | S1-S16 | `PAIR` | Judgment: `open-change` on each pull request's claims before it opens | — |
 | `J3` | S1-S16 | `SINGLE` | Judgment: closing audit when every `T*` row is done | — |
 | `J4` | S15 | `SINGLE` | Judgment: `open-change` on `docs/releases/0.4.0.md` before the tag | — |
@@ -209,7 +217,7 @@ para evitar problemas, salen antes de implementar, perfecto para evitar deuda fu
 **L2** — what this plan rests on, read at `07f8ae6`. The read-only audit `mxnuo6wc-1-o6s0` (`gentle-ai-explore`;
 mirrored in memory obs 1943) verified the defect surfaces; the issue states were read from the GitHub API on
 2026-12-14: #109 open with `status:approved`, #106 open unlabelled, and #73, #74, #77, #78, #80, #82 and #101
-closed (#80 at 08:00:31Z, #82 at 03:19:48Z that day). The five-step order recorded in S2 is the parent's proposal
+closed (#80 closed 2026-12-14T08:00:31Z, #82 closed 2026-12-13T03:19:48Z). The five-step order recorded in S2 is the parent's proposal
 that the owner adopted; it read: (1) decide #109 on the recommendation in the parent's report — option 1 of the
 issue refined with option 3's transparency; (2) fix #106 and the tool defects in one block and decide the format,
 B8/B11/B12 together because they share the gate-report schema; (3) write B14's spec and B1's stopping rule;
@@ -292,3 +300,40 @@ this revision:
   (`tests/docs.test.js:137-138` fails otherwise).
 - Round 2 attacks this revision and the rows deferred here only. The cap of this family is two rounds; a third
   is the owner's decision. The working record of round 1 is `.judge/round-1-release-bundle/`.
+
+**L4** — `J1` round 2, `PAIR`, same two judges (`jd-judge-a`, `mxnvxxgx-4-xhg2`, `opencode-go/deepseek-v4.1-flash`;
+`jd-judge-b`, `mxnvxxh2-5-bu1t`, `opencode-go/muse-spark-1.3-contributor`) on freeze `4c55074` / blob `7f003c8`,
+`before-code.md`, purpose `cover`, Q1–Q12 in the round's marker. Five rows from A and thirteen from B; checked
+against the repository, all accepted and corrected here:
+
+- **The re-run's instrument and position** (`JD-A2-001`, `JD-B-004`): `S4`/`T3` claimed to re-run the distributor
+  "under S3 and S9" before `T8` wrote S9 into any surface a practitioner reads, and named no package. `S4` now
+  runs under S3 only, on the candidate tarball built from the commit that carries `T2`; S9 is exercised by F and
+  G (`S13`) after `T8`.
+- **A second copy of the old rule** (`JD-A2-002`, `JD-B-005`): `docs/method.md:76-81` still states the BLOCK-only
+  `## Convergence`; `S9` and `T8` now name it beside `docs/method.md:125-128`.
+- **Unlisted examples of the old shapes** (`JD-A2-003`, `JD-B-008`, `JD-B-009`, `JD-B-010`):
+  `skill/references/revision.md:95-108` (the gate-report example without markers) and `:128-137` (the
+  `accepted_risks` entry without `body_hash`), `docs/artifacts.md:138-149` (heading grammar and acceptance rule),
+  and `skill/references/schemas/artifacts.md:84-97`; `T6` and `T7` now carry `S5`–`S8` in their Spec column and the
+  widened ranges.
+- **The marker refusal pinned on both sides** (`JD-A2-004`, `JD-B-001`, `JD-B-006`): `T4` now names tests for a
+  missing **and** a wrong value, both codes, on an artifact and on a gate report, asserting the four-part message.
+- **A malformed resolution hash** (`JD-A2-005`): `S7(a)` now says a `fixed in <value>` whose value is not
+  `sha256:<64 lowercase hex>` is `GATE_REPORT_MALFORMED`, the treatment S6 gives a malformed `body_hash`.
+- **The backlog's opening line** (`JD-B-002`): `odd/backlog.md:8` still waits behind #82; `S12`/`T9` now name it.
+- **Two dates for one API fact** (`JD-B-003`): `L2` now states `#80 closed 2026-12-14T08:00:31Z` and `#82 closed
+  2026-12-13T03:19:48Z`.
+- **G's `not_verified` measure** (`JD-B-007`): `S14` now counts an entry as a defect when it names a fact the
+  artifacts already record, and reports the count beside the list — decidable from the artifacts.
+- **The release note's scope** (`JD-B-011`): `S15` now requires `docs/releases/0.4.0.md` to name every upgrade step:
+  the markers, the retirement of `GATE_REPORT_STALE`, `body_hash` on acceptances, the body-bound resolution.
+- **Run identity disagreement** (`JD-B-012`): `S10`'s run identity now includes the candidate commit and tarball
+  hash, as `S13` promised.
+- **A money citation** (`JD-B-013`): `S10` now cites `docs/validation/run-d.md:26-28,88`.
+
+The two judged rounds this family allows are spent (`funky-judge-protocol` rule 6). This revision is not judged:
+a third round is the owner's decision; without one, the rows a third round would raise become owner-held rows,
+never a silent pass. The parent re-ran the citation scan on this revision: every explicit `path:line` sits inside
+its file and every shorthand resolves to its section's directory. The working record of round 2 is
+`.judge/round-2-release-bundle/`.
