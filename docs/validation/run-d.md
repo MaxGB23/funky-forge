@@ -95,3 +95,14 @@ A junior developer who had never priced a bakery reached **one number, with its 
 every cost named with its cap** — and did it by being told, seven times, by a stranger, what he had promised without
 meaning to. That is what the tool is for. The price is defendable because everything behind it survived being read by
 someone who did not write it.
+
+## Erratum — the rate, read against the rule
+
+The estimate in this run decided MXN 300/h because no market data existed and citing one would be an invented claim. The
+commercial reviewer called that honest and accepted it across two rounds.
+
+Run E, given the same situation, refused to decide and stopped at `RATE_MISSING`. Its reviewer had the rule that settles
+it — `skill/references/revision.md:175`: **"No rate research: `hourly_rate` stays `unknown`, the estimate cannot be
+approved"**. Read against that line, this run's rate was a documented rule broken by the author and missed by three
+review rounds. The price below stands as what it was — `calc` over a rate a person chose — and the estimate in run E is
+where the method's own answer to the same question is recorded.
