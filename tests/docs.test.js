@@ -112,6 +112,44 @@ test('every top-level document is reachable from the README', () => {
   assert.deepEqual(missing, []);
 });
 
+/** Every JavaScript file the package actually ships. */
+function shippedFiles() {
+  const files = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
+      if (entry.isDirectory()) walk(`${dir}/${entry.name}`);
+      else if (entry.name.endsWith('.js')) files.push(`${dir}/${entry.name}`);
+    }
+  };
+  walk('src');
+  walk('bin');
+  return files;
+}
+
+const NUMBER_WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
+
+test('the README names every Node built-in the shipped code imports, and counts them', () => {
+  const imported = new Set();
+  for (const file of shippedFiles()) {
+    for (const match of readFileSync(join(ROOT, file), 'utf8').matchAll(/from 'node:([a-z/]+)'/g)) imported.add(match[1]);
+  }
+  const paragraph = markdown('README.md')
+    .split('\n\n')
+    .find((block) => block.includes('Node built-ins'));
+  assert.ok(paragraph, 'the README no longer states what the shipped code imports');
+
+  for (const name of imported) {
+    assert.ok(
+      paragraph.includes(`\`${name}\``),
+      `the README omits the ${name} built-in, which the shipped code imports (${[...imported].join(', ')})`,
+    );
+  }
+  assert.ok(
+    paragraph.includes(NUMBER_WORDS[imported.size]),
+    `the README says a number of built-ins other than ${NUMBER_WORDS[imported.size]}, which is how many the code imports`,
+  );
+});
+
 test('the README stays an introduction, not the reference', () => {
   const lines = markdown('README.md').split('\n').length;
   assert.ok(lines <= 170, `README grew to ${lines} lines; move detail into docs/`);
