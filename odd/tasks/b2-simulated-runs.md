@@ -1,0 +1,69 @@
+# B2 — Simulated runs, D and E first
+
+Evidence that a stranger can plan a project with this tool, and what it costs. Two runs approved to start: the small
+bakery and the distributor that run C already measured.
+
+## Specs
+
+**S1.** The owner's decision, verbatim: «Dos corridas ahora: D y E». `F` (large, a company earning millions) and `G`
+(a domain expert from another field) wait for what these two show.
+
+**S2.** A run's character reads the frozen brief in `odd/scenarios/` and nothing else about this repository: not
+`odd/backlog.md`, not `docs/validation/`, not `src/`. The repository contains the measured pain and a fully worked
+answer; a character who has read it is the author in a mask, and that is the one error that cannot be re-scored.
+
+**S3.** What the character is given is what npm delivers: the installed package and its skill. Nothing is staged or
+explained by the parent, because the skill's own read protocol decides what is read next.
+
+**S4.** Each brief is frozen and committed **before** its run, and a blind judge reads it first for two leaks: method
+vocabulary (`phase`, `gate`, `round`, `estimate`, `approve`), and any statement of expected size or number of rounds.
+A brief that fails is rewritten before the run, never after.
+
+**S5.** Primary outcome, one bit, scored from the transcript by a reader who did not run it: did the run end with an
+approved proposal whose price the client can restate as summable lines. A run that cannot answer that is a defect of
+the run, not a finding of the method.
+
+**S6.** Secondaries, all countable without judgement: wall clock per phase; tokens in and out **read from the runtime
+and never estimated**, with the command recorded, and "not measured" written plainly when the runtime does not report
+them; money at a rate that is declared, never implied; `check` failures by error code; rounds per phase with the
+sequence of findings per round, because oscillation is the diagnosis; commands issued and their exit codes; where a run
+stalled, with the code that was on screen.
+
+**S7.** Two failure classes, named separately in every page: a **human** error (misused a documented command) and a
+**tool or documentation** defect (did what the skill says and it did something else). Only the second is a finding
+against the product.
+
+**S8.** Publication: one page per run, `docs/validation/run-d.md` and `run-e.md`, plus `docs/validation/index.md` as
+the measurement page carrying the cost table. A page claims only what its run reached, never that the tool works, and
+generalises from neither one run per tier nor an approval that a client never gave.
+
+**S9.** Run E exists to be compared with run C's 16/9/5/4 rounds per phase. If it is not compared there, it does not
+earn its page.
+
+## Tasks
+
+| Id | Spec | What | Commit |
+|---|---|---|---|
+| T1 | S4 | Freeze both briefs and have a blind judge read them for leaks | — |
+| T2 | S2, S3 | Prepare an isolated workspace per run: the packaged artifact installed, no access to this repository | — |
+| T3 | S1, S5 | Run D — the bakery, a practitioner with the client's brief | — |
+| T4 | S1, S5, S9 | Run E — the distributor, a practitioner who has never seen run C | — |
+| T5 | S6, S7 | Write `docs/validation/run-d.md` and `run-e.md` from the transcripts, failures named by class | — |
+| T6 | S6, S8 | Extend `docs/validation/index.md` with the cost table | — |
+| `J1` | S4 | Blind judge on both briefs before any run: method vocabulary, expected size, any sentence that tells the character the answer | — |
+| `J2` | S8 | Judge the pages and the pull-request body against the transcripts, once the runs exist | — |
+
+## Log
+
+**L1** — the owner, verbatim: «delega un subagente a que nos de recomendaciones, despues presentamelas ademas de las
+tuyas, entre todos aportaremos para elegir la mejor», then «Dos corridas ahora: D y E» when asked for the scope.
+
+**L2** — three recommendations were weighed: the parent's, `gentle-ai-explore`'s (`mxmzkn0g-5-2is8`) and
+`funky-lakra`'s (`mxmzwp8i-6-ly1a`). What survived: the frame of what a character may read (S2, S3), the binary
+primary outcome (S5), the two failure classes (S7), re-using run C as the baseline (S9), and frozen briefs judged
+before the run (S4) — that last one from lakra's warning that the author who writes the briefs is the author who knows
+the answers.
+
+**L3** — the README-only run was dropped as a validation run: its only consumer is two documentation edits, which makes
+it a documentation probe rather than validation evidence. A fifteen-minute cold read of the README produces the same
+list; it feeds `B3`/`B10` and never counts toward the release.
