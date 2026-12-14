@@ -154,8 +154,14 @@ test('calc --force explains its own meaning instead of inheriting the install se
 test('init --force says what it overwrites here, not what install overwrites', async () => {
   const { out } = await run(['init', '--help']);
   assert.ok(!out.includes('shipped pack'), "init --help still teaches install's meaning of --force");
-  assert.ok(out.includes('recreate the skeletons'), 'init --help does not name what its own --force recreates');
-  assert.ok(out.includes('own artifacts and gate reports'), 'init --help does not name what it overwrites');
+  // Byte-pinned, including the absence of a claim init cannot keep: it writes the six skeletons and
+  // only creates .funky-forge/gates/, so a sentence that promises to overwrite gate reports lies.
+  assert.equal(
+    out.split('\n').find((candidate) => candidate.trimStart().startsWith('--force')),
+    '  --force                      recreate the skeletons this project already has',
+    'init --help changed the --force line, or claims more than init overwrites',
+  );
+  assert.ok(!out.includes('gate reports'), 'init --help claims an overwrite of gate reports, which init never writes');
 });
 
 test('the commands that share the --force summary keep the bytes they printed before init changed', async () => {
