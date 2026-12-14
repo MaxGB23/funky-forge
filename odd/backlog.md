@@ -32,6 +32,24 @@ whether a stranger finds the loop usable; it can only say the loop works. The pa
 **Open at the session**: what each character is told (nothing? the skill only? the README only?), how failure is
 measured (stuck time, wrong command, abandonment), and whether the runs are published as validation pages D, E, F.
 
+## B14 — What a project costs: time, tokens and money per phase
+
+**What**: the same simulated scenarios `B2` runs are measured, not only read. Per phase and per review round: wall
+clock, tokens in and out, how many gate rounds the artifacts took, how many corrections, and the money that
+implies. Published as a table beside the validation page, so a small project and a complex one can be compared and
+the difference read as a number instead of a habit. Later axis: the same scenario through a second harness, the way
+Gentle Shell's repository benchmarks itself against Codex — same brief, same phases, comparable totals.
+
+**Evidence**: the cost is measured but never priced. We know a brief took 16 reviews and four documents took 34; we
+do not know whether a one-page project costs an hour or a day, or whether consumption follows complexity or follows
+ceremony. Without that number, "the flow scales" stays a claim, and `B1`'s stopping rule has no budget to stop
+against.
+
+**Open at the session**: whether tokens come from the runtime or from an estimate; what a run's cost is attributed
+to (phase, round, lens); whether the benchmark ships as a re-runnable script with a pinned commit and a fixed prompt
+set, or as a published table only; which axis the owner cares about most — money per artifact or wall clock per
+phase; and whether the cross-harness comparison runs this skill or each harness's equivalent flow.
+
 ## B3 — One human sentence per error code
 
 **What**: every `check` error code gets a sentence a non-engineer understands, in the user's language, saying
