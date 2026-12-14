@@ -99,6 +99,9 @@ funky-forge/
   rfcs/                     the design record behind the method
 ```
 
+The diagrams this documentation explains in prose live in [docs/images/diagrams.md](images/diagrams.md),
+source beside each picture, so a figure can be corrected without redrawing it.
+
 `src/lib` holds the parsers and the rules. All but one are pure functions over text and data;
 `evaluate.js` is the exception and it only reads: it resolves the paths itself from the `{cwd, phase}`
 it is handed, then reads the phase artifact, the gate report, the approved dependents, and the
