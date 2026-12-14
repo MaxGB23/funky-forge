@@ -98,6 +98,8 @@ old shape, and what the refusal says.
 
 ## B9 — Validation pages outside the reachability test
 
+**Done**: the test now walks  and follows links transitively; six orphaned pages were linked (#101).
+
 `docs/validation/project-c.md` is a subdirectory page: the documentation test reads the root `README.md` and
 covers top-level `docs/*.md` only, so no test fails if that page becomes unreachable. Found by the claim audit of
 run C.

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import test from 'node:test';
 
@@ -22,6 +22,8 @@ function docsFiles() {
       else if (entry.name.endsWith('.md')) files.push(path);
     }
   };
+  // docs/images/ holds local-only image prompts the repository stopped tracking on purpose; a page
+  // there is not published, so it cannot be reached and must not be counted as one that should be.
   walk('docs');
   return files;
 }
@@ -103,15 +105,38 @@ test('every anchor link matches a heading in its target document', () => {
   assert.deepEqual(broken, []);
 });
 
-test('every top-level document is reachable from the README', () => {
-  const readme = markdown('README.md');
-  const topLevel = readdirSync(join(ROOT, 'docs'), { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
-    .map((entry) => `docs/${entry.name}`);
-  const missing = topLevel.filter((file) => !readme.includes(file));
-  assert.deepEqual(missing, []);
-});
+test('every document under docs/ is reachable from the README', () => {
+  // A subdirectory page is a page nobody reaches by accident: `docs/validation/project-a.md` and the
+  // release notes were invisible to this test while it read only `docs/*.md`, so a page could become
+  // unreachable and the suite stayed green. Reachability is transitive — a page counts when a page that
+  // counts links to it — and the link has to resolve to a file that exists, so a typo fails here too.
+  const pages = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
+      const path = `${dir}/${entry.name}`;
+      if (entry.isDirectory()) walk(path);
+      else if (entry.name.endsWith('.md') && !path.startsWith('docs/images/')) pages.push(path);
+    }
+  };
+  walk('docs');
 
+  const reachable = new Set(['README.md']);
+  const queue = ['README.md'];
+  while (queue.length > 0) {
+    const file = queue.shift();
+    for (const match of readFileSync(join(ROOT, file), 'utf8').matchAll(/\]\(([^)\s]+)\)/g)) {
+      const link = match[1].split('#')[0].trim();
+      if (!link.endsWith('.md')) continue;
+      const resolved = join(dirname(file), link).replaceAll('\\', '/');
+      if (reachable.has(resolved) || !existsSync(join(ROOT, resolved))) continue;
+      reachable.add(resolved);
+      queue.push(resolved);
+    }
+  }
+
+  const orphans = pages.filter((page) => !reachable.has(page));
+  assert.deepEqual(orphans, [], `a page no document links to is a page nobody reads: ${orphans.join(', ')}`);
+});
 /** Every JavaScript file the package actually ships. */
 function shippedFiles() {
   const files = [];
