@@ -38,7 +38,9 @@ negotiable and do not depend on the harness:
 5. Every phase gets a reviewer. Depth is `light` or `deep`, chosen by explicit triggers only.
 6. The human approves every phase and accepts every risk. The price is a human decision.
 7. Internal artifacts use `language`; the proposal uses `proposal_language`.
-8. The CLI asks at most one question, and only on a terminal: `install` asks before replacing an
+8. A correction is verified against the file, never against the intent. A correction reported as applied and
+   never written leaves `check` green: it reads the artifact, not your account of it.
+9. The CLI asks at most one question, and only on a terminal: `install` asks before replacing an
    installed copy - a different version, local changes on the version it declares, or no version line
    at all. Exit `2` means ask the human and re-run; `TARGET_AMBIGUOUS` wants `--target`, and
    `PACK_NOT_ASKED` wants `--force` or leaving the copy as it is.
@@ -71,7 +73,11 @@ One path, variable depth: every project runs the same four phases.
 5. Choose depth from the defaults and the triggers in `references/revision.md`.
 6. Delegate the reviewer with its brief. The reviewer returns a verdict and findings.
 7. Record `gates/<n>-<phase>.md`: verdict, depth, escalation reason, verbatim findings, `not_verified`, `accepted_risks` if the human accepts any, and `artifact_hash` — the `bodyHash` `check --json` reported as it stood when the review ran, because a review that does not say which body it read binds nothing. One `### F<id> - Severity: <level>` heading per finding, with the decision inside that block; prefix the id with the round (`R3-F1`) when the phase is reviewed again.
-8. Run `funky-forge check <phase>` again. It must pass with the report on disk.
+8. Apply every finding you accept, then **prove the edit reached the file** before you claim it: a scripted
+   replacement reports its matched-of-expected count and refuses to report success when it matched fewer, and the
+   changed text is confirmed with `grep -c` before the body hash is frozen. Then run `funky-forge check <phase>`
+   again. It must pass with the report on disk — and remember what it certifies: the structure, the arithmetic and
+   the hash of the body, never that the sentence you meant to write is the sentence now in the file.
 9. Present the findings and the decision to the human.
 10. On approval: run `funky-forge approve <phase> --by "<who>"`. It writes `status: approved`,
     `approved_by`, `approved_at` and `approved_hash`, and re-verifies the hash it wrote. Append the

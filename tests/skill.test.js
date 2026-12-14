@@ -115,3 +115,18 @@ test('the guard accepts the folded form a strict parser also accepts', () => {
   const folded = ["description: 'Plan and quote projects: problem,", "  design, estimate.'"];
   assert.equal(scalar(folded, 'description'), 'Plan and quote projects: problem, design, estimate.');
 });
+
+test('the correction step proves the edit landed before it runs the check again', () => {
+  // `#80`: three corrections in validation run C were reported as applied and never reached the artifact, and
+  // `check` stayed green each time, because it certifies structure and hashes and never the sentence the author
+  // meant to write. The line below is the whole defence: verify against the file, never against the intent.
+  const text = readFileSync(join(ROOT, SKILL), 'utf8');
+  const step = text.slice(text.indexOf('## Per phase, in order')).split('\n## ')[0];
+  assert.match(
+    step,
+    /prove the edit reached the file/,
+    'the phase loop applies findings without a step that proves the correction landed',
+  );
+  assert.match(step, /matched-of-expected/, 'the correction step does not ask a scripted edit to report what it matched');
+  assert.match(step, /grep -c/, 'the correction step does not confirm the changed text before the hash is frozen');
+});
