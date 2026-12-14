@@ -1,9 +1,10 @@
 import test from 'node:test';
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';
 
-import { checkPolicy, payloadFromEnv, run } from '../scripts/check-pr-policy.js';
+import { checkPolicy, payloadFromEnv, run, runWithFreshLabels } from '../scripts/check-pr-policy.js';
 
 const GOOD = {
   body: 'Closes #7\n\n## What changed\n- accept the plural must-haves heading\n',
@@ -85,4 +86,59 @@ test('running the script as a command enforces the policy instead of passing sil
   });
   assert.equal(bad.status, 1, 'an empty payload must fail, not pass by default');
   assert.match(bad.stderr, /see CONTRIBUTING\.md/);
+});
+
+test('the labels come from the pull request, not from the snapshot the event carried', async () => {
+  const out = capture();
+  const err = capture();
+  const asked = [];
+
+  const code = await runWithFreshLabels(
+    {
+      PR_BODY: 'Closes #1',
+      PR_LABELS: '',
+      PR_HEAD_REF: 'fix/one-line',
+      PR_NUMBER: '99',
+      GITHUB_REPOSITORY: 'owner/repo',
+      GITHUB_TOKEN: 'secret',
+    },
+    out,
+    err,
+    {
+      fetchImpl: async (url, init) => {
+        asked.push({ url, authorization: init.headers.authorization });
+        return { ok: true, status: 200, json: async () => ({ labels: [{ name: 'type:bug' }] }) };
+      },
+    },
+  );
+
+  assert.equal(code, 0, `the policy refused a labelled pull request whose payload snapshot was empty: ${err.text}`);
+  assert.deepEqual(asked.map((call) => call.url), ['https://api.github.com/repos/owner/repo/pulls/99']);
+  assert.equal(asked[0].authorization, 'Bearer secret');
+});
+
+test('a read that fails is reported as a failed read, never as a missing label', async () => {
+  const out = capture();
+  const err = capture();
+
+  const code = await runWithFreshLabels(
+    { PR_BODY: 'Closes #1', PR_LABELS: '', PR_HEAD_REF: 'fix/one-line', PR_NUMBER: '99', GITHUB_REPOSITORY: 'o/r', GITHUB_TOKEN: 'secret' },
+    out,
+    err,
+    { fetchImpl: async () => ({ ok: false, status: 403, json: async () => ({}) }) },
+  );
+
+  assert.equal(code, 1, 'a read the gate could not perform must not pass the pull request');
+  assert.match(err.text, /could not read the labels of pull request #99/, err.text);
+  assert.match(err.text, /403/, 'the failure does not name what GitHub answered');
+  assert.ok(!/no type:\* label/.test(err.text), 'a failed read was reported as a missing label, which blames the author');
+});
+
+test('the workflow reads the labels instead of trusting the event payload', () => {
+  const workflow = readFileSync(join(import.meta.dirname, '..', '.github', 'workflows', 'test.yml'), 'utf8');
+  assert.ok(
+    !workflow.includes('github.event.pull_request.labels'),
+    'the policy job still derives its labels from the payload, the snapshot that reports a violation nobody caused',
+  );
+  assert.match(workflow, /PR_NUMBER:/, 'the policy job does not tell the script which pull request to read');
 });
