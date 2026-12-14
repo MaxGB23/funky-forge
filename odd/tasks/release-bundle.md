@@ -337,3 +337,8 @@ a third round is the owner's decision; without one, the rows a third round would
 never a silent pass. The parent re-ran the citation scan on this revision: every explicit `path:line` sits inside
 its file and every shorthand resolves to its section's directory. The working record of round 2 is
 `.judge/round-2-release-bundle/`.
+
+**L5** — the owner, on 2026-12-14, authorized a third judged round on this plan (answer
+«Tercera ronda PAIR sobre la revisión 3»), exceeding this family's two-round figure; the judging instrument is
+unchanged — the same two agents and models. Round 3 attacks the corrections of `L4` and their own corrections
+only. This entry makes revision 4, which round 3 reads.
