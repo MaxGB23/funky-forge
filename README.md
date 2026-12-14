@@ -80,8 +80,8 @@ pnpm is needed only to work on it: `pnpm test` and `pnpm pack --dry-run`.
 
 ## 🔒 Supply chain
 
-Zero runtime and zero dev dependencies. The shipped code imports four Node built-ins — `crypto`, `fs`,
-`path`, `url` — and nothing else, so there is no vendored package to compromise.
+Zero runtime and zero dev dependencies. The shipped code imports five Node built-ins — `crypto`, `fs`,
+`path`, `readline`, `url` — and nothing else, so there is no vendored package to compromise.
 
 The CLI opens no sockets: no telemetry, no update checks, no registry calls, and `check` is
 read-only. That part is not a promise about your whole workflow, so here is the boundary: the four
