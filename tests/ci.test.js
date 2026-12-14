@@ -109,18 +109,27 @@ test('the workflow keeps a least-privilege token and does not stop at the first 
   assert.match(WORKFLOW, /fail-fast:\s*false/, 'one failing platform would hide the other');
 });
 
-test('the contribution policy runs on the payload it reads, and only on pull requests', () => {
+test('the contribution policy reads the labels the pull request has, and only on pull requests', () => {
   assert.match(WORKFLOW, /pr-policy:/, 'the contribution policy job is gone');
   assert.match(WORKFLOW, /run:\s*node scripts\/check-pr-policy\.js/, 'the job runs no policy check');
   assert.match(WORKFLOW, /github\.event_name == 'pull_request'/, 'the policy job would fail on a push');
-  assert.match(WORKFLOW, /PR_LABELS:.*labels\.\*\.name/, 'the job never passes the applied labels');
+  assert.match(WORKFLOW, /PR_NUMBER:.*pull_request\.number/, 'the job does not say which pull request to read');
+  assert.match(
+    WORKFLOW,
+    /pull-requests:\s*read/,
+    'the job reads pull requests with a token scoped to contents alone, which answers 403',
+  );
+  assert.ok(
+    !WORKFLOW.includes('labels.*.name'),
+    'the job is back to the payload snapshot, which reported a violation nobody caused on three real pull requests',
+  );
   assert.match(WORKFLOW, /labeled/, 'a label changed after the pull request opened would not re-run the job');
 });
 
 test('a draft pull request does not decide its own policy', () => {
-  // `gh pr create --label` attaches the label after the pull request exists, so the `opened` run of a
-  // draft reads an empty PR_LABELS and reports a failure nobody caused: one email per pull request, on
-  // a job that exists to give feedback. `ready_for_review` is what fires the run that decides.
+  // A draft is not a candidate yet, so the job waits for `ready_for_review`. This guard used to be
+  // about the label race as well; the labels are now read from the pull request, and the guard keeps
+  // only its own reason: a draft is not yet asking to be judged.
   assert.match(
     WORKFLOW,
     /ready_for_review/,
@@ -129,7 +138,7 @@ test('a draft pull request does not decide its own policy', () => {
   assert.match(
     WORKFLOW,
     /github\.event\.pull_request\.draft == false/,
-    'the policy job decides a draft, where the label it reads is not attached yet',
+    'the policy job decides a draft, which is not yet a candidate',
   );
 });
 

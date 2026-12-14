@@ -27,6 +27,9 @@ on:
 
 permissions:
   contents: read
+  # The policy job reads the labels the pull request has, and a token scoped to contents alone cannot
+  # see them: a token scoped to contents alone answers 403 and the gate fails closed on every pull request.
+  pull-requests: read
 
 jobs:
   test:
@@ -98,11 +101,10 @@ jobs:
   # requests, and nothing is protected: branch protection is deliberately absent
   # here, so this is feedback, not a gate.
   #
-  # A draft is not a candidate yet. `gh pr create --label` attaches the label
-  # after the pull request exists, so the `opened` run of a draft reads an empty
-  # PR_LABELS and reports a violation nobody caused: one email per pull request,
-  # on a job whose only purpose is feedback. Guarding the job removes that red,
-  # and `ready_for_review` above fires the run that decides.
+  # A draft is not a candidate yet, so the job waits for `ready_for_review`. The labels are read
+  # from the pull request itself, never from the payload: `gh pr create --label` attaches the label
+  # while the `opened` run is already reading, and the snapshot has reported a violation nobody
+  # caused (#77). `labeled`, `unlabeled` and `edited` still matter — the run that reads has to fire.
   pr-policy:
     if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
     runs-on: ubuntu-24.04
@@ -116,5 +118,7 @@ jobs:
         run: node scripts/check-pr-policy.js
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
-          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
           PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
