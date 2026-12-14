@@ -1,8 +1,3 @@
-# Scenario D — Panadería La Espiga (the client's own words, frozen before the run)
-
-> Frozen 2026-12-14, committed before any run. It states facts and goals and nothing about method, size or rounds.
-> Any change is a new file with a new date, never an edit to this one.
-
 I am María Guadalupe Reyes, 41. I own a bakery in Acámbaro, Guanajuato: bread, sweet bread, and cakes to order. It is
 me, my sister-in-law, and a boy who helps on Saturdays. The shop has been open eleven years.
 

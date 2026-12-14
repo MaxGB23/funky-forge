@@ -67,3 +67,24 @@ the answers.
 **L3** — the README-only run was dropped as a validation run: its only consumer is two documentation edits, which makes
 it a documentation probe rather than validation evidence. A fifteen-minute cold read of the README produces the same
 list; it feeds `B3`/`B10` and never counts toward the release.
+
+**L4** — `J1` round 1 (`jd-judge-a`, `mxn02ltt-7-3a3w`) found five things and three of them were mine:
+
+- **`J1-E-1` CRITICAL** — E's freeze header printed the very number the run is scored against ("16/9/5/4 rounds") and
+  named the earlier run. The file was self-refuting: line 3 promised nothing about rounds, line 5 stated them.
+- **`J1-E-2` CRITICAL** — the same header told the character they were the measured stranger. Both findings were
+  correct and the fix was not a rewrite of the words but of the shape: **the brief is now the client's voice and
+  nothing else**. The freeze record lives here, in the log, with hashes, and the file a character reads carries no
+  note about being frozen, judged or measured.
+- **`J1-E-3` WARNING** — E claimed to be the same business as run C while moving the city, the want, the current
+  medium and the scale. A comparison against 16/9/5/4 cannot survive that: the difference could be the stranger or
+  the business. E was rewritten to `project-c.md:19-21`'s facts — Mexico City, twelve vans, about a hundred and eighty
+  stops a day over six days, daily route planning and proof of delivery, replacing a spreadsheet and a WhatsApp photo
+  album. The client's voice stays; the facts are the measured ones.
+- `J1-D-1` WARNING — D's header carried the same self-description; removed with E's.
+- Clean: both client bodies passed the vocabulary sweep before the correction and after it.
+
+Frozen hashes for the run, recorded before any character reads them:
+`d-bakery.md` `sha256:998ce0ad31c28a2e37ad2cf072d3e2fc508fe9941843741aa7737913a2a42c82`,
+`e-distributor.md` `sha256:c97ce53de6f90a98c83f9a4edee37af0348366796747a3b251036aa5a0bce785`.
+Round 2 of `J1` reads these bytes; a different hash means the brief changed and the round is void.
