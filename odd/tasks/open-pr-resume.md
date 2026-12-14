@@ -56,7 +56,7 @@ identically in both and lands last.
 | T3 | S7 | One clause in `AGENTS.md` naming the cost of a ready pull request | `0f4a4be` |
 | T4 | S8 | Answer `SEC-X1`; do not touch `scripts/pack-guard.js` while secure's port is open | accepted, nothing changed |
 | T5 | S10 | Correct the false claim in `scripts/open-pr.js` (the creation label does not make `PR_LABELS` readable in the `opened` run) | comment only, same commit |
-| T6 | S10 | Option A as its own unit: `pr-policy` reads the labels live instead of the event payload, in both repositories | not started, needs authorization and an issue |
+| T6 | S10 | Option A as its own unit: `pr-policy` reads the labels live instead of the event payload, in both repositories | forge done (`#77`); secure's copy is a separate decision |
 
 ## Log
 
@@ -178,3 +178,19 @@ identically in both and lands last.
   `windows-2025` for Node 22 and 24. The set rule held in production on its first real pull request:
   two runs of `0c5e271c4d0db1c45c568a04a04528df52a996fb`, both ids printed, exit 0 — the case that used
   to be `unknown` and would earlier have been reported as one chosen run.
+
+### T6 in forge — `#77`, 2026-12-14
+
+The payload snapshot is gone from the policy job: it asks GitHub what the pull request has, and a read it cannot
+perform fails the job and says so instead of reporting "no type:* label" for a label it never saw. Evidence the race
+is real and not a reading of the code: three pull requests failed a `pr-policy` run they had earned (#85, #89, and
+the one that opened this document), while #96 and #99 the same day passed every policy run untouched — the label
+rides in the creation, and the opened run sometimes reads before it lands.
+
+`scripts/check-pr-policy.js` gained `labelsFromApi` and the async entry point `runWithFreshLabels`; `run` stays
+synchronous, so `open-pr.js` keeps judging the label it is about to create with. The workflow passes `PR_NUMBER` and
+no longer passes `PR_LABELS`. Two tests were rewritten with their reason rather than deleted: the job's own test now
+asserts the number is passed and the payload is **not**, and the draft guard keeps only its own reason, because the
+label race it used to guard is gone.
+
+Secure's copy stays untouched: it is another repository, another process, and its own decision.
