@@ -99,7 +99,7 @@ found six things. The one that matters most is mine, and it was introduced **by 
   Windows 10 machine. None of it is in the measured scenario, so E's design findings would differ from C's for a
   reason that is neither the stranger nor the method. All removed.
 - **`JD-B-003` WARNING** — E handed the character the "driver calls in sick and the day stops" case, which
-  `project-c.md:30` records as something run C's review had to **discover**. Handing it over pre-empts the finding.
+  `project-c.md:39-40` records as something run C's review had to **discover**. Handing it over pre-empts the finding.
   Removed.
 - `JD-B-004` SUGGESTION — D's "two or three weeks" reads as an effort envelope. Kept deliberately: it is the client's
   deadline, the same class of fact as a budget, and a price without a deadline is unbounded. Named here so the choice
@@ -115,3 +115,22 @@ Frozen hashes for the run, replacing `L4`'s, which are **void** — those bytes 
 
 Two rounds are spent. A third is the owner's decision, and the argument for one is concrete: round 1's correction
 introduced a CRITICAL, so the author's reading of his own brief has now failed twice.
+
+**L6** — `J1` round 3 (`jd-judge-a`, `mxn0mucn-9-ur7p`) ran on the owner's explicit authorization, outside the
+two-round cap, because each earlier correction had introduced a new defect. Hashes verified against `L5`: the bytes it
+judged are the bytes a character reads. **Both briefs clean: no CRITICAL, no BLOCKER, no WARNING.** It confirmed
+`L5`'s claims against the files rather than accepting them: invoicing absent, the three invented constraints absent,
+the driver-absent case absent, D's volume present without an effort conversion, and the colour numbers in E (three
+thousand photos, two boxes of cooking oil, three shops) absent from `project-c.md` and shaping no design decision.
+
+Two SUGGESTIONs, both against this record rather than the briefs, both applied:
+
+- the driver-absent case is at `project-c.md:39-40`, not `:30` as `L5` wrote — a citation wrong at its commit was,
+  by this repository's own rule, never read;
+- `L5` argues the deadline is the client's and keeps it for D, and never says the same ruling leaves **E** without a
+  deadline, a budget ceiling or a user count. That absence is forced, not forgotten: `JD-B-002` stripped every
+  client-side constraint because `project-c.md:19-21` names none, and E may only carry C's facts. A reader comparing
+  the two briefs must know the difference is the scenario, not the care.
+
+**`J1` is closed.** The briefs are frozen at `d-bakery.md` `sha256:6a07bdd7…d0cc9` and `e-distributor.md`
+`sha256:b8c35d48…006e`; those hashes survive this entry because it edits the record, not the bytes.
