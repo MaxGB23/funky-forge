@@ -136,3 +136,40 @@ package version, and what a report with an unknown marker may still be used for.
 <!-- B13 removed 2026-12-04: it claimed `approve` prints no warnings. It does — `src/commands/approve.js`'s
 report loop renders every warning on the success path, observed with `warning: GATE_REPORT_UNBOUND` and exit 0.
 The entry was written from a failing assertion of mine, not from the code. -->
+
+<!-- The last step, added 2026-12-14 at the owner's request: after `B2` and `B14` have run, read this again. -->
+
+## Last — read the owner's brief again, and judge the result against it
+
+Every row above is a defect in the tool, the method or its wording. None of them is the question the project was
+started to answer. The owner's own statement, recorded on 2026-12-12 and preserved in substance rather than
+paraphrased, is the measure:
+
+> "esta es nuestra filosofía, ayudar a todos los que como yo, empezamos sin saber cobrar y regalar nuestro trabajo
+> por querer sentirnos validados."
+
+**Who it is for, in the order the need is greatest**
+
+1. **Junior developers.** Inexperienced, and they do not know how to charge. Many price low to get hired, giving
+   work and time away to feel accepted. The tool exists so they produce a price they can defend instead of one they
+   apologise for.
+2. **Senior developers.** It serves them too, and there the flow has to scale: a long gated flow is justifiable when
+   the project carries real money and real architecture.
+3. **People outside tech.** It should help them too, with the agent guiding and the verifiers holding the line for
+   someone who has never planned a project.
+
+**It scales, and scaling is not more ceremony.** A system for a company earning millions is not the same job as a
+small business in a small, cheap city such as Acámbaro, Guanajuato. Same four phases; the depth of review, the size
+of the artifacts and the length of the loop follow the money and the risk, never habit.
+
+**The measured pain to answer**: revisions after every verify, round after round, until the method costs more than
+the project can pay. Measured in this repository: 34 reviews for four documents; 16 for a one-page brief; findings
+per round oscillating (8,5,3,3,2,8,5,2,8,7) instead of converging.
+
+**The success criterion, in the owner's words**: run tests simulating real scenarios, documented as evidence that
+the tool actually works and adapts to each person, team and project.
+
+**How to use this page at the end.** After `B2` and `B14`: read the criterion above, then the evidence they produced,
+and answer three questions in writing, here, with the runs as citations — did a stranger plan a project with it; did a
+small project cost what a small project can pay; and would the person in the first paragraph recognise the price the
+tool produced as one they can defend. Anything short of yes is the next row of this backlog, not a release note.
