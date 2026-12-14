@@ -30,6 +30,9 @@ const COMMANDS = {
     summary: 'create .funky-forge/ from the shipped templates',
     positionals: '',
     flags: { language: 'value', 'proposal-language': 'value', force: 'boolean', json: 'boolean', help: 'boolean' },
+    // `--force` reaches the shared sentence that describes install's pack; here it overwrites the
+    // project's own artifacts, which is the only destructive path in the CLI with no question asked.
+    flagSummaries: { force: "recreate the skeletons over this project's own artifacts and gate reports" },
   },
   check: {
     summary: 'validate one phase: schema, dependencies, hashes, arithmetic, gates; read-only',

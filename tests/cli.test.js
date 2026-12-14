@@ -151,6 +151,29 @@ test('calc --force explains its own meaning instead of inheriting the install se
   assert.ok(!out.includes('overwrite files that differ from the shipped pack'), 'calc --help teaches the install meaning of --force');
 });
 
+test('init --force says what it overwrites here, not what install overwrites', async () => {
+  const { out } = await run(['init', '--help']);
+  assert.ok(!out.includes('shipped pack'), "init --help still teaches install's meaning of --force");
+  assert.ok(out.includes('recreate the skeletons'), 'init --help does not name what its own --force recreates');
+  assert.ok(out.includes('own artifacts and gate reports'), 'init --help does not name what it overwrites');
+});
+
+test('the commands that share the --force summary keep the bytes they printed before init changed', async () => {
+  const expected = {
+    install: '  --force                      overwrite files that differ from the shipped pack',
+    approve: '  --force                      re-date an already approved artifact; never bypasses the gate',
+    calc: '  --force                      write even though the approval stands on a changed body',
+  };
+  for (const [command, line] of Object.entries(expected)) {
+    const { out } = await run([command, '--help']);
+    assert.equal(
+      out.split('\n').find((candidate) => candidate.trimStart().startsWith('--force')),
+      line,
+      `${command} --help changed the --force line it printed before init gained its own`,
+    );
+  }
+});
+
 test('the stale help states the approved-only rule the wider wording once replaced', async () => {
   const { out } = await run(['stale', '--help']);
   assert.ok(out.includes('mark its approved dependents stale'), 'stale --help no longer names the dependents it marks stale');
