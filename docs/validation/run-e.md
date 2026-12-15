@@ -89,3 +89,29 @@ is to refuse to produce one.
    that did not verify would have cited four sentences nobody said.
 2. **`assumptions.md` is an input in the skill's list and a written artifact in practice** — the same divergence both
    runs hit and both resolved the same way.
+
+## Addendum — the re-run under the recorded rate decision (2026-12-15)
+
+The distributor brief was re-run offline on the candidate package built from commit `624c9b8` (the rate rule of
+S3), with a fresh practitioner and fresh review sessions; the transcript is `odd/transcripts/run-e-rerun.md`. What
+changed from the run above: when `RATE_MISSING` appeared, the skill asked the human for the rate and its basis; the
+human decided **MXN 375/h** (`hourly_rate_source: user-provided`, basis a target income of MXN 45,000 over about
+120 billable hours) and recorded it in `assumptions.md` under `## Rate basis`. Then `calc --write` priced the
+project — **MXN 170,430 expected, range MXN 107,640 – MXN 255,060**, 291.3 expected hours — and `check estimate`
+exited `0` with its gate report; the fresh commercial reviewer raised no finding against the rate in either of its
+two rounds. The run ended with an approved proposal whose price the client can restate as four milestone lines.
+
+### What the re-run took (S10 fields)
+
+| Field | Value |
+|---|---|
+| Wall clock | ~50 minutes total for the restarted run; per phase `not recorded` |
+| Tokens in / out | `not measured` — the subagent harness reports none; the runtime usage report would measure it |
+| Money | `not measured` (tokens not measured); the price at the declared rate is MXN 170,430 expected |
+| Review rounds | problem 1; design 2; estimate 2; proposal 3 — 8 rounds, 50 findings, 49 fixed, 1 accepted risk (`R2-F2`) |
+| `check` failures by code | `GATE_REPORT_MISSING`, `RATE_MISSING`, `BLOCK_VERDICT`; warnings none |
+| Commands and exit codes | in the transcript |
+| Run identity | brief `b8c35d48f5a9be941045c31902113326db1311d6018d27751549f0793ed3006e`; `funky-forge` 0.3.1, tarball `abfc1d2ed4cead7848764fc06517544064fc20659a2c5c747e3fe0e658effe3c` from commit `624c9b8151955cd9d0de1069c93ee53af785c49e`; skill `cb5e6bbae6f8535647e3caadc2048e1aa3daef7ec290adb7c4ce4a96854a4b9b`; Pi subagents (`funky-lakra`), model `not recorded` |
+
+A first attempt the same day was lost when the session temp directory was removed on a network reconnect; its
+artifacts were not kept and no artifact, hash or count from it is used. The run recorded here is the restarted one.
