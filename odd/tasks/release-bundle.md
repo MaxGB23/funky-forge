@@ -388,3 +388,12 @@ instrument did not change. This revision (revision 5) is not judged. The parent 
 every explicit `path:line` sits inside its file and every shorthand resolves to its section's directory. Since no
 later round is pending, the working records of all three rounds are deleted as the protocol requires, their
 content recorded here and in `L3`, `L4`.
+
+**L7** — the owner, on 2026-12-14, recorded what the benchmark runs are for, verbatim in `odd/backlog.md` `B14`:
+they exist as evidence of the problem the backlog was opened on — a simple project took too long from constant
+verifier loops, each loop burning tokens that are the user's money (subscriptions or API keys) — and must show
+that time and token cost follow the project's complexity, adaptively, and that every round was necessary.
+Consequence for `T11`–`T14`: the briefs and pages of F and G and the `T14` table measure wall clock, tokens and
+money by phase and by review round against the project's complexity, and the findings per round under the `B1`
+stopping rule show whether each round was necessary; `T14` must name the gap that no small project has been run
+under the `B1` cap (run C predates it). No task is added or dropped; `S16` stands.
