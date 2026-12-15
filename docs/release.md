@@ -43,6 +43,10 @@ only content is the placeholder, a reject unpublishes the package and destroys i
 not. A tag is never moved: a correction is a new patch version, and a rejected candidate leaves its tag
 in place as the record of what was not released.
 
+A release that changes a stored format incompatibly bumps the marker its files carry and states every
+upgrade step in its note: the markers and the policy live in [artifacts.md](artifacts.md)
+(`## Format versions`), and the note names what a project must rewrite or re-review.
+
 ## The first publication of a name
 
 A trusted publisher is configured on a package, and a package exists only after something publishes it,

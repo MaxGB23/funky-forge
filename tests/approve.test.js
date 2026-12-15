@@ -135,7 +135,7 @@ function documentOf(phase, { status = 'draft', body = BODY[phase], approved } = 
 
 function gateReport(phase = 'problem', verdict = 'PASS', artifactHash = null) {
   const binding = artifactHash === null ? '' : `artifact_hash: ${artifactHash}\n`;
-  return `---\nphase: ${phase}\nverdict: ${verdict}\ndepth: light\nescalation_reason: null\nreviewer: product\ndate: 2026-10-01\nfindings: 0\nnot_verified: []\naccepted_risks: []\n${binding}---\n`;
+  return `---\nschema: 1\nmethod_version: 1\nphase: ${phase}\nverdict: ${verdict}\ndepth: light\nescalation_reason: null\nreviewer: product\ndate: 2026-10-01\nfindings: 0\nnot_verified: []\naccepted_risks: []\n${binding}---\n`;
 }
 
 const FILE = { problem: 'brief.md', design: 'design.md', estimate: 'estimate.md', proposal: 'proposal.md' };
@@ -592,26 +592,19 @@ test('an approved artifact whose hash no longer matches is approvable: re-approv
   await rm(dir, { recursive: true, force: true });
 });
 
-test('an artifact whose gate report names another body is not approvable: GATE_REPORT_STALE is not cleared by approval', async () => {
+test('approve binds the standing body when the gate report names the body its review read', async () => {
   const dir = await project();
   const before = await artifactText(dir);
-  // A well-formed fingerprint of a body this artifact never had: the report reviewed something else.
-  await writeFile(join(dir, '.funky-forge/gates/1-problem.md'), gateReport('problem', 'PASS', ZERO_HASH), 'utf8');
+  const standing = bodyHash(readDocument(before));
+  const reviewed = `sha256:${'1'.repeat(64)}`;
+  await writeFile(join(dir, '.funky-forge/gates/1-problem.md'), gateReport('problem', 'PASS', reviewed), 'utf8');
 
   const result = run(dir, { flags: { by: 'the client' } });
 
-  assert.equal(result.code, 1);
-  assert.equal(
-    result.out,
-    ['funky-forge approve - problem', '  error: APPROVAL_GATE_FAILED: the artifact did not pass the gate: GATE_REPORT_STALE', '1 error(s)', ''].join('\n'),
-  );
-  assert.match(
-    result.err,
-    /^ {2}GATE_REPORT_STALE: \.funky-forge\/gates\/1-problem\.md: artifact_hash is sha256:0{64} but the body now hashes to sha256:[0-9a-f]{64};/m,
-  );
-  // Nothing was written: approval is the last resort, not a way past a report of another body.
-  assert.equal(await artifactText(dir), before);
-
+  assert.equal(result.code, 0, result.out);
+  const written = readDocument(await artifactText(dir));
+  assert.equal(written.data.status, 'approved');
+  assert.equal(written.data.approved_hash, standing, 'the approval names the body that stands, not the one reviewed');
   await rm(dir, { recursive: true, force: true });
 });
 

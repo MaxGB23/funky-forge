@@ -60,20 +60,9 @@ export function evaluateArtifact({ cwd = process.cwd(), phase }) {
   if (!existsSync(gate)) {
     errors.push(issue('GATE_REPORT_MISSING', `${gatePath(phase)} does not exist; record the review before advancing`, file));
   } else {
-    const report = validateGateReport({ text: readFileSync(gate, 'utf8'), phase, file: gatePath(phase) });
+    const report = validateGateReport({ text: readFileSync(gate, 'utf8'), phase, file: gatePath(phase), bodyHash: hash });
     errors.push(...report.errors);
     warnings.push(...report.warnings);
-    // Deliberately last: a BLOCK report still reads as a block, with its findings, before the
-    // fingerprint says the body moved. `approve` inherits this order through `codes`.
-    if (report.artifactHash !== null && report.artifactHash !== hash) {
-      errors.push(
-        issue(
-          'GATE_REPORT_STALE',
-          `${gatePath(phase)}: artifact_hash is ${report.artifactHash} but the body now hashes to ${hash}; the report reviewed an older body, so review the current one before advancing`,
-          gatePath(phase),
-        ),
-      );
-    }
   }
 
   const comments = htmlCommentCount(doc.body);

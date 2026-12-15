@@ -218,7 +218,7 @@ test('a --by flag without a name is refused by the parser', async () => {
 test('approve writes the approval through the command line, and stale revokes it', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'ff-cli-'));
   mkdirSync(join(dir, '.funky-forge/gates'), { recursive: true });
-  writeFileSync(join(dir, '.funky-forge/gates/1-problem.md'), '---\nphase: problem\nverdict: PASS\ndepth: light\nescalation_reason: null\nreviewer: product\ndate: 2026-10-01\nfindings: 0\nnot_verified: []\naccepted_risks: []\n---\n', 'utf8');
+  writeFileSync(join(dir, '.funky-forge/gates/1-problem.md'), '---\nschema: 1\nmethod_version: 1\nphase: problem\nverdict: PASS\ndepth: light\nescalation_reason: null\nreviewer: product\ndate: 2026-10-01\nfindings: 0\nnot_verified: []\naccepted_risks: []\n---\n', 'utf8');
   writeFileSync(
     join(dir, '.funky-forge/brief.md'),
     [

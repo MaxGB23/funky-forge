@@ -9,7 +9,7 @@ separate state file.
 
 | File | Phase | `depends_on` | Gate report |
 |---|---|---|---|
-| `.funky-forge/assumptions.md` | — (variables) | — | — |
+| `.funky-forge/assumptions.md` | — (variables; `init` creates it, phases read and update it) | — | — |
 | `.funky-forge/brief.md` | `problem` | `[]` | `gates/1-problem.md` |
 | `.funky-forge/design.md` | `design` | `[problem]` | `gates/2-design.md` |
 | `.funky-forge/estimate.md` | `estimate` | `[problem, design]` | `gates/3-estimate.md` |

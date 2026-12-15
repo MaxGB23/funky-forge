@@ -7,7 +7,8 @@ user. It is the cheapest phase and the one that kills bad projects.
 
 ## Inputs
 
-User conversation, client context, `.funky-forge/assumptions.md`.
+User conversation, client context, `.funky-forge/assumptions.md` (created by `init`; read and updated
+as decisions arrive).
 
 ## Output
 

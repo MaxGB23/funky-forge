@@ -33,8 +33,12 @@ export function validateFrontmatter(data, phase, file) {
   const errors = [];
   const add = (code, message) => errors.push(issue(code, message, file));
 
-  if (data.schema !== SCHEMA_VERSION) add('SCHEMA_UNSUPPORTED', `schema must be ${SCHEMA_VERSION}, found ${JSON.stringify(data.schema ?? null)}`);
-  if (data.method_version !== METHOD_VERSION) add('METHOD_VERSION_UNSUPPORTED', `method_version must be ${METHOD_VERSION}`);
+  if (data.schema !== SCHEMA_VERSION) {
+    add('SCHEMA_UNSUPPORTED', `${file}: schema must be ${SCHEMA_VERSION}, found ${JSON.stringify(data.schema ?? null)}; this version reads schema ${SCHEMA_VERSION} only — rewrite the file for schema ${SCHEMA_VERSION} (docs/artifacts.md)`);
+  }
+  if (data.method_version !== METHOD_VERSION) {
+    add('METHOD_VERSION_UNSUPPORTED', `${file}: method_version must be ${METHOD_VERSION}, found ${JSON.stringify(data.method_version ?? null)}; this version reads method_version ${METHOD_VERSION} only — rewrite the file for method_version ${METHOD_VERSION} (docs/artifacts.md)`);
+  }
   if (data.phase !== phase) add('PHASE_MISMATCH', `phase is ${JSON.stringify(data.phase ?? null)} but the file is ${artifactName(phase)}`);
   if (!STATUSES.includes(String(data.status))) add('STATUS_INVALID', `status must be one of ${STATUSES.join(', ')}`);
 

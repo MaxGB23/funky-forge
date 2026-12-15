@@ -61,6 +61,8 @@ hand. A mismatch while `approved` is `APPROVED_CONTENT_CHANGED`.
 
 | Field | Type | Notes |
 |---|---|---|
+| `schema` | integer | `1`; anything else is `SCHEMA_UNSUPPORTED` |
+| `method_version` | integer | `1`; anything else is `METHOD_VERSION_UNSUPPORTED` |
 | `phase` | string | must match the artifact phase |
 | `verdict` | string | `PASS`, `PASS_WITH_RISKS`, `BLOCK` |
 | `depth` | string | `light` or `deep` |
@@ -69,21 +71,28 @@ hand. A mismatch while `approved` is `APPROVED_CONTENT_CHANGED`.
 | `date` | date string | `YYYY-MM-DD` |
 | `findings` | integer | must equal the number of finding headings |
 | `not_verified` | list of strings | may be empty, must be present |
-| `artifact_hash` | string | `sha256:<64 lowercase hex>` of the body the latest round reviewed; absent is `GATE_REPORT_UNBOUND` (warning), a different body is `GATE_REPORT_STALE` |
-| `accepted_risks` | list | see below |
+| `artifact_hash` | string | `sha256:<64 lowercase hex>` of the body the latest round reviewed; absent is `GATE_REPORT_UNBOUND` (warning). A reviewed hash that differs from the standing body is not an error: `approved_hash` binds the body that stands |
+| `accepted_risks` | list | see below; every entry carries `body_hash` |
+
+A missing `schema` or `method_version`, or a value other than the one this version reads, is refused with
+the code naming the file, the value found, the value supported and the action; there is no dual-shape
+reading and no automatic migration (`docs/artifacts.md`).
 
 Finding headings are mandatory and parseable:
 
 ```text
-### F<id> - Severity: <blocker|high|medium|low>
+### [R<round>-]F<id> - Severity: <blocker|high|medium|low>
 ```
 
-A malformed heading is `GATE_REPORT_MALFORMED`. A missing report is `GATE_REPORT_MISSING`.
+An optional ` - <title>` tail may follow; `R<round>-` is the round prefix and a bare `F<id>` means
+round 1. A malformed heading is `GATE_REPORT_MALFORMED`. A missing report is `GATE_REPORT_MISSING`.
 `verdict: BLOCK` is `BLOCK_VERDICT` and cannot advance.
 
 ## Accepted risks
 
-For `PASS_WITH_RISKS`, every `blocker` or `high` finding needs an entry:
+For `PASS_WITH_RISKS`, every `blocker` or `high` finding needs an entry carrying `body_hash` — the
+fingerprint of the body the human accepted the risk on — or a `- Decision: fixed in sha256:<hash>` in
+its own block naming the body the fix stands on:
 
 ```yaml
 accepted_risks:
@@ -92,9 +101,13 @@ accepted_risks:
     reason: "..."
     accepted_by: "<human>"
     date: 2026-10-22
+    body_hash: sha256:...
 ```
 
-A missing entry is `RISK_NOT_ACCEPTED`.
+An entry satisfies its finding only while its `body_hash` equals the standing body's hash, and a
+`fixed in` decision only while its hash does too. A missing or stale acceptance is `RISK_NOT_ACCEPTED`;
+an entry without a well-formed `body_hash` and a `fixed in` value that is not a hash are
+`GATE_REPORT_MALFORMED`.
 
 ## Forbidden content
 

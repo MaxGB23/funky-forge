@@ -75,17 +75,18 @@ not_verified:
   - "..."
 ```
 
-`artifact_hash` is the fingerprint of the body the review read: a well-formed value naming another
-body is `GATE_REPORT_STALE`, and a report without one warns `GATE_REPORT_UNBOUND` and still passes.
-It proves correspondence, not diligence: the report describes this body, and nothing about whether
-the review was done well.
+`artifact_hash` is the fingerprint of the body the review read: the report records what the
+reviewer saw and never has to claim a body it did not see. `approved_hash` is what binds the body
+that stands; a report without `artifact_hash` warns `GATE_REPORT_UNBOUND`. It proves correspondence
+with the reviewed body, not diligence: the report says what was read, and nothing about whether the
+review was done well.
 
 ## Verdicts
 
 | Verdict | Meaning | Advance |
 |---|---|---|
 | `PASS` | No material findings | Yes, after human approval |
-| `PASS_WITH_RISKS` | Findings exist and are accepted | Yes, only if every `blocker`/`high` finding has an `accepted_risks` entry |
+| `PASS_WITH_RISKS` | Findings exist and are accepted | Yes, only if every `blocker`/`high` finding is accepted for the body that stands (an `accepted_risks` entry whose `body_hash` matches it) or fixed in it (`- Decision: fixed in sha256:<hash>`) |
 | `BLOCK` | A finding must be fixed | No |
 
 ## Gate report
@@ -94,6 +95,8 @@ the review was done well.
 
 ```yaml
 ---
+schema: 1
+method_version: 1
 phase: design
 verdict: PASS
 depth: deep
@@ -114,11 +117,16 @@ Findings are the reviewer's verbatim output. Each one starts with a level-three 
 - Artifact: design.md, section "Data model"
 - Evidence: ...
 - Suggested fix: ...
-- Decision: accepted by <human> on 2026-10-22 / fixed in a later revision
+- Decision: accepted by <human> on 2026-10-22
 ```
 
-One heading per finding, with the decision inside that block. Deeper headings (`####`) are notes,
-not findings: `check` counts level-three headings only, and `findings` in the frontmatter must equal
+A finding fixed in the body that stands carries `- Decision: fixed in sha256:<hash>` with the
+fingerprint of the body its fix produced; the value must be that exact `sha256:<64 lowercase hex>`
+shape, and any other `fixed in …` value is `GATE_REPORT_MALFORMED`.
+
+One heading per finding, with the decision inside that block. The block runs from its `###` heading
+to the next heading of level three or shallower; deeper headings (`####`) are notes inside it, not
+findings: `check` counts level-three headings only, and `findings` in the frontmatter must equal
 that count. A finding heading that does not parse is `GATE_REPORT_MALFORMED`.
 
 When a phase is reviewed more than once, prefix the id with the round: `### R3-F1 - Severity: high`.
@@ -134,11 +142,17 @@ accepted_risks:
     reason: "..."
     accepted_by: "<human>"
     date: 2026-10-22
+    body_hash: sha256:...
 ```
 
-An entry citing an id that is not a finding in the same report is `GATE_REPORT_MALFORMED`; under
-`PASS_WITH_RISKS`, every `blocker` and `high` finding without an entry is `RISK_NOT_ACCEPTED`, and
-`verdict: BLOCK` is `BLOCK_VERDICT`. `not_verified` must be present even when it is empty.
+Every entry carries `body_hash`, the fingerprint of the body the human accepted the risk on: the
+entry satisfies its finding only while that hash equals the body that stands. When the body moves,
+the entry is stale — it stays in the report as history — and a new entry carrying the standing
+body's hash (`check --json`'s `bodyHash`) is the re-acceptance. An entry without a well-formed
+`body_hash` is `GATE_REPORT_MALFORMED`. An entry citing an id that is not a finding in the same
+report is `GATE_REPORT_MALFORMED`; under `PASS_WITH_RISKS`, every `blocker` and `high` finding
+neither accepted for the standing body nor fixed in it is `RISK_NOT_ACCEPTED`, and `verdict: BLOCK`
+is `BLOCK_VERDICT`. `not_verified` must be present even when it is empty.
 `funky-forge check <phase>` enforces all of this; `--strict` also turns its warnings into failures.
 
 ## Convergence
