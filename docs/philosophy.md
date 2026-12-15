@@ -91,8 +91,9 @@ letting a session re-derive them — and to asking this page a question it struc
    Owner: closed here, by the refusal issue #73 designed; `--force` writes the body anyway and says what that costs.
 2. **Money against risk signal.** Resolved above, in *The scale*: risk sets depth, money sets the loop budget.
    Owner: closed here; the trigger list still has no money term, and does not need one.
-3. **Who owns the fourth round** — the machine (invariant 2, executable) or the human (invariant 3, never answer
-   for them). The gate report is not round-aware, so the machine cannot enforce it yet. Owner: `B1` with `B11`.
+3. **Who owns the fourth round** — resolved by the stopping rule (`B1`): the default cap is two review rounds
+   per phase and a third round is the human's decision, recorded with its reason; the machine does not count
+   rounds. Acceptances and resolutions are bound to the body they were signed for (`B11`).
 4. **Which reader the error bytes serve first** — the agent (coherence, parseable shapes) or the person
    (one human sentence per code). Both claim purpose 2. Owner: `B3` with `B4`.
 5. **How much evidence is enough** to satisfy invariant 11. The admissibility list is the missing definition:

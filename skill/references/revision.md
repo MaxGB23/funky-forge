@@ -157,11 +157,16 @@ is `BLOCK_VERDICT`. `not_verified` must be present even when it is empty.
 
 ## Convergence
 
-A phase cannot be reviewed forever. After two rounds that end in `BLOCK` on the same phase, the
-next decision belongs to the human: accept the remaining findings as risks (with an `accepted_risks`
-entry each) or stop and change the brief so the phase no longer has to solve that problem. A third
-round is allowed only when the second round's findings were fixed and the new findings are
-different in kind; it is never for re-wording the same objection.
+A phase cannot be reviewed forever. The default cap is **two review rounds per phase**: a third
+round, and any further one, is the human's decision, recorded in `decisions.md` with its reason. A
+phase stops when a round returns no new `blocker` or `high` finding — the earlier ones resolved or
+accepted for the body that stands — whatever the verdict says; the cap is a limit, not a promise
+that a round will find something. A feature document records the cap for its own rounds.
+
+Measured: 16 / 9 / 5 / 4 rounds for four documents, 34 reviews, findings oscillating instead of
+converging (run C); 1 / 2 / 2 / 2 and 1 / 2 once every round was a real external read (runs D and
+E). `docs/validation/project-c.md:34-37,115`, `docs/validation/run-d.md:21-22`,
+`docs/validation/run-e.md:14-18`.
 
 ## What `check` does not decide
 

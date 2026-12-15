@@ -5,22 +5,30 @@ session picks it up: the arguments that made it worth writing are here so the de
 instead of from memory, and each entry names what is still open. An entry that survives that session becomes an
 issue or a feature document; an entry that does not is deleted with a line saying why.
 
-Order is a default, not a commitment. The chain of trust (#82) is being closed first; everything below waits.
+Order is a default, not a commitment. The current work is the release bundle in `odd/tasks/release-bundle.md`;
+the rows it delivers carry the task that carries them (`T#`), and the rest still wait for a session to pick
+them up.
 
 ## B1 — A stopping rule for review rounds
 
-**What**: the method says every phase gets an independent review and never says when to stop. A feature document
-records the cap for its own rounds, and the skill states the default.
+**Answered by `odd/tasks/release-bundle.md` S9 and `T8`** — the rule is written in
+`skill/references/revision.md` `## Convergence` and both copies in `docs/method.md`.
 
-**Evidence**: validation run C needed 34 reviews for four documents — 16 for a one-page brief, 9, 5, 4 — and the
-findings per round oscillated (8, 5, 3, 3, 2, 8, 5, 2, 8, 7) instead of converging. Rounds 4 to 16 of the brief
-produced smaller and smaller findings.
+**What**: the method stated a convergence cap for `BLOCK` rounds only; `PASS_WITH_RISKS` rounds had no
+stated cap, and `docs/method.md` said a deep phase "can take two or three" without a rule.
 
-**Open at the session**: the stopping condition (no blocker or high in a round?), and whether more than three
-rounds needs the user to ask for them. The cap interacts with `judgment-day`'s own cap; one of the two has to
-yield, and the record should say which.
+**Decision**: the default cap is two review rounds per phase; a third round and any further one is the
+human's decision, recorded in `decisions.md` with its reason; a phase stops when a round returns no new
+`blocker`/`high` finding. The judge family's two-round cap counts judged plan and claim rounds, a
+different instrument; neither yields — both leave the third round to the human.
+
+**Evidence**: run C needed 34 reviews for four documents (16/9/5/4), findings oscillating; runs D
+(1/2/2/2) and E (1/2) stopped inside two.
 
 ## B2 — Simulated runs by subagents, at three complexities and one outside tech
+
+*Its remainder — the cost table, the task commits and `J2` — is delivered by `odd/tasks/release-bundle.md`
+`T10` and `T11`–`T14`.*
 
 **What**: characters — not the owner — run the CLI on fictitious projects of small, medium and large complexity,
 plus one non-technical operator, and report where they got stuck.
@@ -33,6 +41,8 @@ whether a stranger finds the loop usable; it can only say the loop works. The pa
 measured (stuck time, wrong command, abandonment), and whether the runs are published as validation pages D, E, F.
 
 ## B14 — What a project costs: time, tokens and money per phase
+
+*Delivered by `odd/tasks/release-bundle.md` S10 and `T12`–`T14`.*
 
 **What**: the same simulated scenarios `B2` runs are measured, not only read. Per phase and per review round: wall
 clock, tokens in and out, how many gate rounds the artifacts took, how many corrections, and the money that
@@ -55,7 +65,7 @@ phase; and whether the cross-harness comparison runs this skill or each harness'
 **What**: every `check` error code gets a sentence a non-engineer understands, in the user's language, saying
 what happened and what to do. The same sentence the agent reads aloud.
 
-**Evidence**: a user who is not technical never reads the skill. They meet `GATE_REPORT_STALE`, `MISSING_FIELD` or
+**Evidence**: a user who is not technical never reads the skill. They meet `GATE_REPORT_MALFORMED`, `MISSING_FIELD` or
 `STALE_ARTIFACT` and decide there whether the tool is for them. The method's own vocabulary — gate, stale,
 hash — is developer talk.
 
@@ -74,15 +84,11 @@ cosmetics when the reader is a model: it is fewer mistakes per call.
 **Open at the session**: how far to go without breaking the byte-identity that tests pin, and whether `--json`
 becomes the canonical surface with the human text derived from it.
 
-## B5 — The correction step must prove its own edit (#80)
+<!-- B5 removed 2026-12-14 (T9 of odd/tasks/release-bundle.md): issue #80 is closed and the rule lives at
+`skill/SKILL.md:76-80`, pinned by tests/skill.test.js. -->
 
-Filed as issue #80, type:docs. Parked by the owner. It stays here until a session picks it up.
-
-## B6 — Known debt: #73, #74, #77, #78
-
-`calc --write` leaving a lying approval (#73), `init --help` misdescribing `--force` (#74), `pr-policy` reading
-stale labels from the event payload (#77 — it already failed one real pull request), the README naming four Node
-built-ins when there are five (#78).
+<!-- B6 removed 2026-12-14 (T9 of odd/tasks/release-bundle.md): issues #73, #74, #77 and #78 are closed; #73
+shipped in docs/releases/0.3.1.md. -->
 
 ## B7 — A second harness, for real
 
@@ -90,19 +96,16 @@ Recorded as `not verified` in `docs/validation/project-c.md`. One session, one h
 
 ## B8 — A policy for breaking the artifact formats
 
+*Delivered by `odd/tasks/release-bundle.md` S8 and `T7`.*
+
 `0.3.0` introduces the first change that refuses artifacts written by an older version. The repository has no
 stated compatibility policy: `docs/release.md` covers tags, not formats.
 
 **Open at the session**: whether `method_version` becomes the migration hook, how long a project can stay on the
 old shape, and what the refusal says.
 
-## B9 — Validation pages outside the reachability test
-
-**Done**: the test now walks  and follows links transitively; six orphaned pages were linked (#101).
-
-`docs/validation/project-c.md` is a subdirectory page: the documentation test reads the root `README.md` and
-covers top-level `docs/*.md` only, so no test fails if that page becomes unreachable. Found by the claim audit of
-run C.
+<!-- B9 removed 2026-12-14 (T9 of odd/tasks/release-bundle.md): issue #101 is closed and the reachability
+test at tests/docs.test.js walks subdirectory pages. -->
 
 ## B10 — The method's vocabulary, for readers outside tech
 
@@ -110,6 +113,8 @@ Gate, stale, brief, gate report. Each is exact and each is opaque. Not a rename 
 at, so an agent explains rather than translates.
 
 ## B11 — Per-round binding of the gate report
+
+*Delivered by `odd/tasks/release-bundle.md` S6 and `T4`–`T7`.*
 
 **What**: the frontmatter key binds one body, and the file accumulates rounds. The tool re-enforces every round's
 findings and acceptances on every run, so an acceptance a human signed for an older body keeps satisfying the
@@ -123,6 +128,8 @@ whether an acceptance expires when the body it was signed for changes, and how t
 stale one.
 
 ## B12 — A format marker inside the gate report
+
+*Delivered by `odd/tasks/release-bundle.md` S8 and `T4`–`T7`.*
 
 **What**: artifacts carry `schema` and `method_version`; gate reports carry neither, so every future required key
 will look like a typo to the tool and like a version break to the user.
