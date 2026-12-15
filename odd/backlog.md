@@ -39,6 +39,10 @@ whether a stranger finds the loop usable; it can only say the loop works. The pa
 
 **Open at the session**: what each character is told (nothing? the skill only? the README only?), how failure is
 measured (stuck time, wrong command, abandonment), and whether the runs are published as validation pages D, E, F.
+*Answered by `odd/tasks/release-bundle.md` S10 and S13 and `odd/tasks/b2-simulated-runs.md` S5 for runs D–F:
+the character reads the frozen brief and gets the installed package and its skill in an isolated directory; the
+primary outcome is one bit (B2 `S5`); each run is a validation page linked from `docs/validation/index.md`.
+Still open here: the non-technical operator and the second harness (`B7`).*
 
 ## B14 — What a project costs: time, tokens and money per phase
 
@@ -55,10 +59,26 @@ do not know whether a one-page project costs an hour or a day, or whether consum
 ceremony. Without that number, "the flow scales" stays a claim, and `B1`'s stopping rule has no budget to stop
 against.
 
+**What the benchmarks are for — the owner, verbatim, on 2026-12-14**: «los benchmarks son para tener evidencia de
+una problematica actual, que mi prompt inicial del backlog debio mencionar. Un proyecto sencillo tardaba demasiado
+en planear debido a constantes loops de verifiers, etc. Por eso ahora la idea es que se adapte a cualquier tipo de
+proyecto, ya que haay diferentes complejidades, no queremos que un proyecto sencillo haga tantos loops gastando
+tokens del usuario, es dinero de suscripciones o api keys. Por eso los benchmarks nos dirán esto, que ahora los
+tiempos y costos de tokens sean acorde al tipo de proyecto a planear y costear, sea adaptativo y con evidencia de
+que siempre se realiza lo necesario y justificado.» The measurement it asks for: wall clock and tokens (money at a
+declared rate) by phase and by review round, read against the project's complexity, and the findings per round
+read under the `B1` stopping rule — a phase stops when a round returns no new `blocker`/`high`, and a round past
+the cap is the human's recorded decision — as the evidence that every round was necessary.
+
 **Open at the session**: whether tokens come from the runtime or from an estimate; what a run's cost is attributed
 to (phase, round, lens); whether the benchmark ships as a re-runnable script with a pinned commit and a fixed prompt
 set, or as a published table only; which axis the owner cares about most — money per artifact or wall clock per
 phase; and whether the cross-harness comparison runs this skill or each harness's equivalent flow.
+*Answered by `odd/tasks/release-bundle.md` S10, T12 and T14: tokens are read from the runtime and never estimated
+(`not measured` when it reports nothing); cost is attributed to phase and review round; the run identity records
+the pinned commit, the tarball hash, the harness, the model and the prompt set; the table records both axes — money
+at a declared rate and wall clock per phase. Still open: the re-runnable script, and the cross-harness comparison
+(`B7`). One gap remains: no small project has been run under the `B1` cap (run C predates it).*
 
 ## B3 — One human sentence per error code
 
@@ -175,6 +195,9 @@ per round oscillating (8,5,3,3,2,8,5,2,8,7) instead of converging.
 
 **The success criterion, in the owner's words**: run tests simulating real scenarios, documented as evidence that
 the tool actually works and adapts to each person, team and project.
+
+The benchmark runs exist to answer the question quoted in `B14`: time and token cost follow the project's
+complexity, adaptively, and every round and correction is necessary and justified.
 
 **How to use this page at the end.** After `B2` and `B14`: read the criterion above, then the evidence they produced,
 and answer three questions in writing, here, with the runs as citations — did a stranger plan a project with it; did a
