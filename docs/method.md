@@ -75,10 +75,11 @@ by a named person, on a date, with a reason.
 
 ## Convergence
 
-A phase cannot be reviewed forever. After two rounds that end in `BLOCK` on the same phase, the next
-decision belongs to the human: accept the remaining findings as risks, or change the brief so the
-phase no longer has to solve that problem. A third round is allowed only when the second round's
-findings were fixed and the new ones are different in kind; never to re-word the same objection.
+A phase cannot be reviewed forever. The default cap is two review rounds per phase; a third round,
+and any further one, is the human's decision, recorded in `decisions.md` with its reason. A phase
+stops when a round returns no new `blocker` or `high` finding, the earlier ones resolved or accepted
+for the body that stands. No round count is enforced by the CLI: the cap is a rule for the human
+who opens the next round, not something a command can observe.
 
 ## Approval and staleness
 
@@ -123,9 +124,9 @@ exactly what makes a reviewer agree with its author.
 ## How long a run takes
 
 Four gates, and each one ends with a human decision. A small project with light reviews takes one or
-two rounds per phase; a deep phase can take two or three, and design is usually the long one.
-Accepting a risk closes a round; asking for another revision opens one. The CLI is instant; the
-agent's time dominates.
+two rounds per phase; the cap is two review rounds per phase and a third is the human's decision
+(see Convergence above), and design is usually the long one. Accepting a risk closes a round; asking
+for another revision opens one. The CLI is instant; the agent's time dominates.
 
 ## Degraded modes
 
