@@ -186,5 +186,5 @@ A passing `check` is a precondition for the gate, never a substitute for the rev
 | Skills | Read `SKILL.md` as a normal document |
 | Shell | Manual checks; no `check` or `calc`; state `check: manual` in the report |
 | Write access | Paste the artifact and let the human save it |
-| Web access | No rate research: `hourly_rate` stays `unknown`, the estimate cannot be approved |
+| Web access | No market research: ask the human for a rate decision and record it with its basis in `assumptions.md` (`## Rate basis`, `hourly_rate_source: user-provided`); a rate nobody decided leaves `hourly_rate: unknown` and the estimate cannot be approved |
 

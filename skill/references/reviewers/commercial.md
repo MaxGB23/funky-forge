@@ -27,7 +27,9 @@ Estimate review is deep by default; proposal review is light by default.
 1. Would the client pay the expected price? If not, what would they pay, and what changes?
 2. What is the cheapest credible version that still solves the brief?
 3. What will the client ask for later that is missing from the range?
-4. Is the range defensible from the stated assumptions and dated sources?
+4. Is the range defensible from the stated assumptions and dated sources — or, when no market
+   source exists, from the rate decision and the basis recorded under `Rate basis`? A rate dressed
+   as a market fact without a dated source is a finding.
 5. Is the recurring cost visible and separate from the price?
 6. Does each block's rationale justify its three points, or is it a guess with a label?
 7. Is the contingency inside 15-25%, or outside with a reason that belongs to this project?

@@ -38,7 +38,7 @@ the price: `TCO_MISSING`.
 | Field | Type | Rules |
 |---|---|---|
 | `hourly_rate` | number or `unknown` | required for approval; `> 0` |
-| `hourly_rate_source` | string | `user-provided` or `market-reference` |
+| `hourly_rate_source` | string | `user-provided` or `market-reference`; `user-provided` covers a rate the human stated or decided, the basis recorded under `## Rate basis` of the same file |
 | `market_references` | list | two or three entries when the source is researched |
 | `contingency_default` | number | template prefill only |
 | `margin_default` | number | template prefill only |
@@ -46,7 +46,9 @@ the price: `TCO_MISSING`.
 | `client_size` | string | `startup`, `smb`, `enterprise` |
 
 A missing or zero rate is `RATE_MISSING`. A researched rate without two or three dated entries is
-`MARKET_REFS_MISSING`.
+`MARKET_REFS_MISSING`. With no market source reachable, a rate the human decided is recorded as
+`user-provided` with its basis under `## Rate basis`; it is a decision, not a market fact, and the
+estimate says so.
 
 ## Arithmetic
 

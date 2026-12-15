@@ -134,4 +134,4 @@ agent's time dominates.
 | Subagents | The reviewer becomes a fresh session given the same brief |
 | Shell | No `check` or `calc`; the gate report must say `check: manual` |
 | Write access | The human pastes the artifact and saves it |
-| Web access | No rate research: `hourly_rate` stays `unknown` and the estimate cannot be approved |
+| Web access | No market research: ask the human for a rate decision, record its basis under `Rate basis`; undecided, `hourly_rate` stays `unknown` and the estimate cannot be approved |

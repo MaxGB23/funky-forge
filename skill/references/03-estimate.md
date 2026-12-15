@@ -88,8 +88,14 @@ leaving the approval standing on the new body.
 2. If it is missing or `unknown`, research two or three dated sources (job boards, freelance
    platforms, agency rate cards, surveys), record them under `market_references`, propose a range,
    and ask the human to confirm one value.
-3. Without a confirmed rate the estimate cannot be approved (`RATE_MISSING`).
-4. Never replace a rate the user gave.
+3. When no market source is reachable — no network, no dated reference — the rate is the human's
+   decision: ask for a value and for the basis behind it (a target income, billable hours, or a
+   floor), and record both in `assumptions.md`: the value as `hourly_rate` with
+   `hourly_rate_source: user-provided`, the basis under `## Rate basis`. The estimate states the
+   rate the decision chose; it never dresses that decision as a market fact.
+4. Without a decided rate — `hourly_rate: unknown` — the estimate cannot be approved
+   (`RATE_MISSING`).
+5. Never replace a rate the user gave.
 
 ## Gates
 
