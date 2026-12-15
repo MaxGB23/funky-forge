@@ -11,6 +11,7 @@ import test from 'node:test';
 
 import { check } from '../src/commands/check.js';
 import { computeEstimate, renderTable } from '../src/lib/estimate.js';
+import { bodyHash, readDocument } from '../src/lib/frontmatter.js';
 
 const DEPENDS = { problem: [], design: ['problem'], estimate: ['problem', 'design'], proposal: ['problem', 'design', 'estimate'] };
 const GATE_NUMBER = { problem: 1, design: 2, estimate: 3, proposal: 4 };
@@ -153,6 +154,8 @@ ${body}`;
 function gateReport(phase, { depth = 'deep', verdict = 'PASS', findings = 0, headings = '', accepted = '[]', escalation = 'null' } = {}) {
   const acceptedBlock = accepted === '[]' ? 'accepted_risks: []' : `accepted_risks:\n${accepted}`;
   return `---
+schema: 1
+method_version: 1
 phase: ${phase}
 verdict: ${verdict}
 depth: ${depth}
@@ -358,7 +361,7 @@ test('a gate report without the escalation_reason key fails with GATE_REPORT_MAL
 });
 
 test('a light gate with an accepted high finding and no escalation_reason fails', async () => {
-  const accepted = '  - finding: R1-F1\n    severity: high\n    reason: accepted for launch\n    accepted_by: the client\n    date: 2026-10-02\n';
+  const accepted = `  - finding: R1-F1\n    severity: high\n    reason: accepted for launch\n    accepted_by: the client\n    date: 2026-10-02\n    body_hash: ${bodyHash(readDocument(artifact('problem', BRIEF_BODY)))}\n`;
   const dir = await project({
     files: { 'brief.md': artifact('problem', BRIEF_BODY) },
     gates: {

@@ -66,8 +66,10 @@ the internal language; `--proposal-language` defaults to it. An existing `.funky
 ### `check <phase>`
 
 Read-only by design: there is no `--fix`. Always returns `bodyHash`, including for a draft — it is
-the value `funky-forge approve` writes into `approved_hash` at approval, and the one a gate report
-records as `artifact_hash` when its review runs.
+the value `funky-forge approve` writes into `approved_hash` at approval, the one a gate report
+records as `artifact_hash` when its review runs, and the one an `accepted_risks` entry names in
+`body_hash` (or a `Decision: fixed in sha256:…` names) when a risk or a fix is bound to the body
+that stands.
 
 | Area | Codes |
 |---|---|
@@ -78,7 +80,10 @@ records as `artifact_hash` when its review runs.
 | Content | `PLACEHOLDER_FOUND`, `TEMPLATE_COMMENT` (warning), `NFR_INCOMPLETE`, `TABLE_ROW_SHAPE`, `TABLE_ROW_WRAPPED` |
 | Cross-artifact | `MISSING_MAPPING`, `UNDEFINED_COMPONENT`, `COMPONENT_NOT_ESTIMATED`, `COMPONENT_ONLY_OPTIONAL` (warning), `PRICE_MISMATCH`, `ARITHMETIC_MISMATCH` |
 | Estimate | `RATE_MISSING`, `PRICING_MISSING`, `BLOCK_INVALID`, `BLOCK_ORDER_INVALID`, `BLOCK_DUPLICATE`, `CONTINGENCY_OUT_OF_BAND`, `MARGIN_MISSING`, `TCO_MISSING`, `CURRENCY_MISMATCH`, `MARKET_REFS_MISSING` (warning) |
-| Gateway | `GATE_REPORT_MISSING`, `GATE_REPORT_MALFORMED`, `GATE_REPORT_UNBOUND` (warning), `GATE_REPORT_STALE`, `BLOCK_VERDICT`, `RISK_NOT_ACCEPTED`, `RISK_REASON_MISSING` (warning) |
+| Gateway | `GATE_REPORT_MISSING`, `GATE_REPORT_MALFORMED`, `GATE_REPORT_UNBOUND` (warning), `BLOCK_VERDICT`, `RISK_NOT_ACCEPTED`, `RISK_REASON_MISSING` (warning) |
+
+Gate reports also carry `schema` and `method_version`, refused with `SCHEMA_UNSUPPORTED` /
+`METHOD_VERSION_UNSUPPORTED` like artifacts.
 
 `--json` prints one object:
 
@@ -95,12 +100,16 @@ records as `artifact_hash` when its review runs.
 `--strict` turns every warning into an error and exits `1`. Strictness lives here and nowhere else: a
 warning never blocks a write.
 
-A gate report written before 0.3.0 carries no `artifact_hash`, and neither does one whose author was never
-asked for it: no command writes gate-report keys and no shipped template carries a gate report, so the default state
-of a new report is unbound. A missing fingerprint warns (`GATE_REPORT_UNBOUND`) and the artifact still passes,
-because the tool cannot prove what it cannot see; `--strict` turns that warning into an error. A fingerprint that is
-present but is not `sha256:<64 lowercase hex>` is `GATE_REPORT_MALFORMED`, and one that names another body is
-`GATE_REPORT_STALE` — both block.
+A gate report carries `schema` and `method_version` like artifacts do; a report written before this
+release carries neither and is refused with `SCHEMA_UNSUPPORTED` / `METHOD_VERSION_UNSUPPORTED` until its
+phase is reviewed again and a report is recorded in the current shape ([artifacts.md](artifacts.md)). A
+report whose author was never asked for an `artifact_hash` carries none and warns (`GATE_REPORT_UNBOUND`)
+and the artifact still passes, because the tool cannot prove what it cannot see; `--strict` turns that
+warning into an error. A fingerprint that is present but is not `sha256:<64 lowercase hex>` is
+`GATE_REPORT_MALFORMED`. A report that names the body its review read is accepted whatever the standing
+body's hash: `approved_hash` binds the body that stands. An `accepted_risks` entry without a well-formed
+`body_hash`, and a `fixed in` decision whose value is not a hash, are `GATE_REPORT_MALFORMED`; an
+acceptance or a resolution naming another body leaves its finding `RISK_NOT_ACCEPTED`.
 
 ### `approve <phase>`
 
@@ -114,7 +123,7 @@ instead of reporting success on faith. Warnings never block.
 |---|---|
 | `draft`, `in_review`, `stale` | approvable |
 | `approved`, hash matches the body | `ALREADY_APPROVED`, exit `1`; `--force` re-dates it and changes nothing else |
-| `approved`, hash no longer matches, gate report matches the body or carries no `artifact_hash` | approvable: re-approving is the cure for `APPROVED_CONTENT_CHANGED`; a report naming another body is refused |
+| `approved`, hash no longer matches | approvable: re-approving is the cure for `APPROVED_CONTENT_CHANGED`, and `approve` binds the body that stands |
 | `rejected` | `STATUS_NOT_APPROVABLE`, exit `1`; `--force` does not change it |
 
 The write is surgical: only the four keys change. A document that declares none of `approved_by`,

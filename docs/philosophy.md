@@ -55,8 +55,10 @@ rediscover.
 
 Each one settled a real decision. The decision is the proof; the sentence alone is not.
 
-1. **Absence is not an error.** A report with no fingerprint warns (`GATE_REPORT_UNBOUND`); a report with a
-   wrong one blocks. The tool says what it knows, not more.
+1. **Absence is not an error.** A report with no fingerprint warns (`GATE_REPORT_UNBOUND`); a report
+   naming a body other than the standing one is not an error, because the report says what the reviewer
+   read and `approved_hash` binds what the human approved. The tool says what it knows, not more — and
+   demanding that a report name a body it did not read would require a lie, not a check.
 2. **A rule that cannot be violated is executable; everything else is a prompt.** `check` refuses; prompts
    describe intent.
 3. **The machine refuses before the human errs, and never answers for them.** Consent, approval and the tag

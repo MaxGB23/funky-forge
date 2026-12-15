@@ -40,6 +40,17 @@ Invalid YAML or a missing key is `FRONTMATTER_INVALID`.
 | `estimate.md` | `[problem, design]` |
 | `proposal.md` | `[problem, design, estimate]` |
 
+## Format versions
+
+Every artifact and every gate report carries `schema` and `method_version`, and the tool reads only the
+exact values it knows (`schema: 1`, `method_version: 1`). A missing or different value is refused with
+`SCHEMA_UNSUPPORTED` or `METHOD_VERSION_UNSUPPORTED`; the refusal names the file, the value found, the
+value supported, and the action, and it is an error, never a warning. There is no dual-shape reading
+and no automatic migration: a file written under an unsupported version stays as it is until it is
+rewritten for the current version (an artifact), or its phase is reviewed again and a report is
+recorded in the current shape (a gate report). `schema` moves when the shape of one file kind changes
+incompatibly; `method_version` when the method's contract changes incompatibly.
+
 ## Statuses
 
 | Status | Meaning | Advancing |
@@ -57,9 +68,10 @@ An artifact cannot be `approved` while a dependency is not (`DEPENDENCY_NOT_APPR
 `funky-forge approve <phase> --by "<who>"` writes the approval: `status: approved`, the approver, the
 UTC date, and the `approved_hash` the same evaluation computed over the normalized body. It refuses on
 any error the evaluation reports except `APPROVED_CONTENT_CHANGED` and `STALE_ARTIFACT`, which are the
-two states re-approving clears. A gate report whose `artifact_hash` names a different body is not a
-third one: `GATE_REPORT_STALE` is an error like any other, so approval is refused and cannot clear it.
-The report describes a body this artifact no longer is, and only a new review binds the current one.
+two states re-approving clears. A gate report keeps the `artifact_hash` of the body its review read;
+`approved_hash` is what binds the body that stands, so a report naming an older body is neither an error
+nor a way past the gate: `approve` writes the standing body's hash, and edits made after approval stay
+`APPROVED_CONTENT_CHANGED` until the artifact is re-gated.
 The write touches only those four keys, and the file is read back and the hash re-verified before the
 command reports success. Nothing writes the approval keys by hand any more.
 
@@ -104,6 +116,8 @@ Missing is `MISSING_FIELD` with the section name.
 
 ```markdown
 ---
+schema: 1
+method_version: 1
 phase: design
 verdict: PASS_WITH_RISKS
 depth: deep
@@ -119,6 +133,7 @@ accepted_risks:
     reason: "accepted for launch; the export can wait"
     accepted_by: "the client"
     date: 2026-10-22
+    body_hash: sha256:<the bodyHash the risk was accepted on>
 ---
 
 ### F1 - Severity: medium - Slot exclusivity owner
@@ -128,19 +143,28 @@ accepted_risks:
 
 Rules the CLI enforces:
 
+- `schema` and `method_version` are the values this version reads; a missing or different one is
+  `SCHEMA_UNSUPPORTED` / `METHOD_VERSION_UNSUPPORTED` (see [Format versions](#format-versions)).
 - `phase` matches the artifact, `verdict` is `PASS`/`PASS_WITH_RISKS`/`BLOCK`, `depth` is
   `light`/`deep`, `reviewer` and `date` are present, `not_verified` is a list even when empty.
 - `artifact_hash` is the fingerprint of the body the **latest round** reviewed, in the same shape as
   `approved_hash`. A report that omits it still passes and warns `GATE_REPORT_UNBOUND` (under `--strict` that warning
   becomes an error, which is the flag doing its job — the way back is a review, not a flag); a value that is
-  not that shape is `GATE_REPORT_MALFORMED`; a well-formed value naming another body is
-  `GATE_REPORT_STALE`.
-- `findings` equals the number of **level-three** headings. Deeper headings (`####`) are notes.
-- Each heading parses as `### F<id> - Severity: <blocker|high|medium|low>`; anything else is
-  `GATE_REPORT_MALFORMED`.
+  not that shape is `GATE_REPORT_MALFORMED`. A reviewed hash that differs from the standing body is not
+  an error: the report says what the reviewer read, and `approved_hash` binds the body that stands.
+- `findings` equals the number of **level-three** headings. Deeper headings (`####`) are notes inside
+  the finding's block, which runs from its heading to the next heading of level three or shallower.
+- Each heading parses as `### [R<round>-]F<id> - Severity: <blocker|high|medium|low>` (an optional
+  ` - <title>` tail may follow); anything else is `GATE_REPORT_MALFORMED`.
 - `verdict: BLOCK` is `BLOCK_VERDICT` and cannot advance.
-- Under `PASS_WITH_RISKS`, every `blocker` and `high` finding needs an `accepted_risks` entry
-  (`RISK_NOT_ACCEPTED`); an entry citing an id that is not in the report is `GATE_REPORT_MALFORMED`.
+- Under `PASS_WITH_RISKS`, every `blocker` and `high` finding needs an `accepted_risks` entry whose
+  `body_hash` equals the standing body's hash, or a `- Decision: fixed in sha256:<hash>` naming the
+  body the fix stands on (`RISK_NOT_ACCEPTED` otherwise). An entry without a well-formed `body_hash`
+  is `GATE_REPORT_MALFORMED`; an entry citing an id that is not in the report is
+  `GATE_REPORT_MALFORMED`. A stale entry stays in the file as history; a new entry carrying the
+  standing hash is the re-acceptance.
+- A finding whose `Decision:` line begins `fixed in` and whose value is not
+  `sha256:<64 lowercase hex>` is `GATE_REPORT_MALFORMED`, under any verdict.
 - A missing escalation key is malformed, and a `light` review with a `blocker`/`high` finding must
   state why it escalated.
 

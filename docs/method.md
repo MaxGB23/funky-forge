@@ -26,9 +26,9 @@ One path for every project; only the depth varies.
 9. Present the findings and the decision to the human.
 10. On approval: run `funky-forge approve <phase> --by <name>`. It refuses unless `check` would
     pass, with the two exceptions it exists to clear: an artifact whose body changed after approval
-    (`APPROVED_CONTENT_CHANGED`) and one already marked `stale`. A gate report whose `artifact_hash`
-    names another body is neither approvable nor clearable by approval: the report describes a body
-    this artifact is not, so the user reviews the current one again. It writes `status`, `approved_by`,
+    (`APPROVED_CONTENT_CHANGED`) and one already marked `stale`. The gate report records the body its
+    review read (`artifact_hash`); `approved_hash` is what binds the body that stands, so a report
+    naming an older body does not refuse the approval. It writes `status`, `approved_by`,
     `approved_at` and `approved_hash` itself. Append the decision to `decisions.md`. After editing an
     artifact that was already approved, run `funky-forge stale <phase>`: it revokes that approval and
     marks its **approved** dependents `stale`, while a dependent that was never approved keeps its
@@ -67,7 +67,7 @@ second deep round is a human decision.
 | Verdict | Meaning | Advance? |
 |---|---|---|
 | `PASS` | No findings worth blocking on | Yes, after approval |
-| `PASS_WITH_RISKS` | Findings exist and are accepted | Only if every `blocker`/`high` has an `accepted_risks` entry |
+| `PASS_WITH_RISKS` | Findings exist and are accepted | Only if every `blocker`/`high` is accepted for the standing body (an `accepted_risks` entry whose `body_hash` matches it) or fixed in it (`- Decision: fixed in sha256:<hash>`) |
 | `BLOCK` | At least one finding must be fixed | No. `check` fails with `BLOCK_VERDICT` |
 
 `PASS_WITH_RISKS` is not a softer `PASS`: it is a written record that a specific risk was accepted

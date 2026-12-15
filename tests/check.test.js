@@ -134,6 +134,8 @@ ${body}`;
 function gateReport(phase, { verdict = 'PASS', findings = 0, accepted = '[]', artifactHash = null, headings = '' } = {}) {
   const binding = artifactHash === null ? '' : `artifact_hash: ${artifactHash}\n`;
   return `---
+schema: 1
+method_version: 1
 phase: ${phase}
 verdict: ${verdict}
 depth: light
@@ -194,12 +196,31 @@ test('a valid draft brief passes and reports the real body hash', async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-test('an unsupported schema is refused', async () => {
+test('an unsupported schema is refused with a message naming file, found, supported and action', async () => {
   const { dir } = await project();
   await writeFile(join(dir, '.funky-forge/brief.md'), artifact('problem').replace('schema: 1', 'schema: 2'), 'utf8');
   const result = run(dir, 'problem');
   assert.equal(result.code, 1);
-  assert.match(result.out, /SCHEMA_UNSUPPORTED/);
+  const text = result.out + result.err;
+  assert.match(text, /SCHEMA_UNSUPPORTED/);
+  assert.match(text, /brief\.md/);
+  assert.match(text, /found 2/);
+  assert.match(text, /must be 1/);
+  assert.match(text, /docs\/artifacts\.md/);
+  await rm(dir, { recursive: true, force: true });
+});
+
+test('an unsupported method_version is refused with a message naming file, found, supported and action', async () => {
+  const { dir } = await project();
+  await writeFile(join(dir, '.funky-forge/brief.md'), artifact('problem').replace('method_version: 1', 'method_version: 9'), 'utf8');
+  const result = run(dir, 'problem');
+  assert.equal(result.code, 1);
+  const text = result.out + result.err;
+  assert.match(text, /METHOD_VERSION_UNSUPPORTED/);
+  assert.match(text, /brief\.md/);
+  assert.match(text, /found 9/);
+  assert.match(text, /must be 1/);
+  assert.match(text, /docs\/artifacts\.md/);
   await rm(dir, { recursive: true, force: true });
 });
 
@@ -276,21 +297,18 @@ test('a missing gate report fails with GATE_REPORT_MISSING', async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-test('a gate report whose artifact_hash names an older body fails with GATE_REPORT_STALE', async () => {
+test('a gate report that names the body its review read still passes after the body moves', async () => {
   const { dir } = await project();
   const reviewed = await readFile(join(dir, '.funky-forge/brief.md'), 'utf8');
   const reviewedHash = bodyHash(readDocument(reviewed));
   await writeFile(join(dir, '.funky-forge/gates/1-problem.md'), gateReport('problem', { artifactHash: reviewedHash }), 'utf8');
-  // The body moves after the review the report recorded.
+  // The body moves after the review the report recorded: the report stays honest about what it read.
   const edited = reviewed.replace('Three weeks at USD 35 per hour.', 'Three weeks at USD 40 per hour.');
   await writeFile(join(dir, '.funky-forge/brief.md'), edited, 'utf8');
   const result = run(dir, 'problem', { json: true });
-  assert.equal(result.code, 1, result.out);
+  assert.equal(result.code, 0, result.out);
   const payload = JSON.parse(result.out);
-  const currentHash = bodyHash(readDocument(edited));
-  assert.deepEqual(payload.errors.map((error) => error.code), ['GATE_REPORT_STALE']);
-  assert.match(payload.errors[0].message, new RegExp(reviewedHash), 'the report names the fingerprint it recorded');
-  assert.match(payload.errors[0].message, new RegExp(currentHash), 'the error names the hash the body has now');
+  assert.deepEqual(payload.errors, []);
   await rm(dir, { recursive: true, force: true });
 });
 
@@ -325,7 +343,7 @@ test('a gate report with no artifact_hash warns GATE_REPORT_UNBOUND and the arti
   await rm(dir, { recursive: true, force: true });
 });
 
-test('a BLOCK report reports BLOCK_VERDICT before the fingerprint comparison', async () => {
+test('a BLOCK report reports BLOCK_VERDICT', async () => {
   const { dir } = await project();
   const reviewed = await readFile(join(dir, '.funky-forge/brief.md'), 'utf8');
   await writeFile(
@@ -338,7 +356,7 @@ test('a BLOCK report reports BLOCK_VERDICT before the fingerprint comparison', a
   const result = run(dir, 'problem', { json: true });
   assert.equal(result.code, 1, result.out);
   const payload = JSON.parse(result.out);
-  assert.deepEqual(payload.errors.map((error) => error.code), ['BLOCK_VERDICT', 'GATE_REPORT_STALE']);
+  assert.deepEqual(payload.errors.map((error) => error.code), ['BLOCK_VERDICT']);
   assert.match(payload.errors[0].message, /BLOCK/);
   await rm(dir, { recursive: true, force: true });
 });

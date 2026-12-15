@@ -6,7 +6,8 @@ Design is subtraction: the first draft is usually the largest thing that could w
 
 ## Inputs
 
-`brief.md`, `.funky-forge/assumptions.md` (stack constraints, team, hosting preferences).
+`brief.md`, `.funky-forge/assumptions.md` (created by `init`; stack constraints, team, hosting
+preferences).
 
 ## Output
 

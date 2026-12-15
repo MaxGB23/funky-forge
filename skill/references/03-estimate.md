@@ -7,7 +7,8 @@ number has a source.
 
 ## Inputs
 
-`brief.md`, `design.md`, `.funky-forge/assumptions.md` (rate, currency, region, team).
+`brief.md`, `design.md`, `.funky-forge/assumptions.md` (created by `init`; rate, currency, region,
+team).
 
 ## Output
 
