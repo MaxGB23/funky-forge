@@ -21,7 +21,8 @@ Project variables live here and nowhere else. Values are recorded, not invented.
 ## Rate basis
 
 <!-- How the rate was obtained, and the date. If researched, list two or three dated sources
-below; the human confirms one value. -->
+below; the human confirms one value. With no market source, the rate is the human's decision:
+name its basis — a target income, billable hours, or a floor. Values are recorded, not invented. -->
 
 ## Market references
 
