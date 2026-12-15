@@ -103,6 +103,6 @@ commercial reviewer called that honest and accepted it across two rounds.
 
 Run E, given the same situation, refused to decide and stopped at `RATE_MISSING`. Its reviewer had the rule that settles
 it — `skill/references/revision.md:175`: **"No rate research: `hourly_rate` stays `unknown`, the estimate cannot be
-approved"**. Read against that line, this run's rate was a documented rule broken by the author and missed by three
+approved"**. Read against that line, this run's rate was a documented rule broken by the author and missed by two
 review rounds. The price below stands as what it was — `calc` over a rate a person chose — and the estimate in run E is
 where the method's own answer to the same question is recorded.

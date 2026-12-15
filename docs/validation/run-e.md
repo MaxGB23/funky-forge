@@ -59,7 +59,7 @@ sent a message and went back to work; and inventing a rate would be the one thin
 ## What that says about run D
 
 **Run D decided a rate.** Its practitioner wrote MXN 300/h with the argument that no market data existed and citing one
-would be an invented claim — and **three review rounds accepted it**, the commercial one praising the honesty. Read
+would be an invented claim — and **two review rounds accepted it**, the commercial one praising the honesty. Read
 against `revision.md:175`, that estimate was not the method working; it was a documented rule broken by the author and
 missed by the reviewers, in the one number that makes a price exist.
 
@@ -76,7 +76,7 @@ is to refuse to produce one.
   volume, every storage figure and both monthly bills are twelve times larger. The brief records both readings.
 - **The monthly bill in money** — the bytes are sized; the per-GB rental rate is a market fact nobody supplied, and the
   estimate cannot produce it either.
-- **Run D's compliance** — its rate was never checked against `revision.md:175` by any of its three review rounds; this
+- **Run D's compliance** — its rate was never checked against `revision.md:175` by either of its two review rounds; this
   page is where that is recorded.
 - **Token and money cost** of the run itself: `not measured`.
 

@@ -44,14 +44,14 @@ earn its page.
 
 | Id | Spec | What | Commit |
 |---|---|---|---|
-| T1 | S4 | Freeze both briefs and have a blind judge read them for leaks | — |
-| T2 | S2, S3 | Prepare an isolated workspace per run: the packaged artifact installed, no access to this repository | — |
-| T3 | S1, S5 | Run D — the bakery, a practitioner with the client's brief | — |
-| T4 | S1, S5, S9 | Run E — the distributor, a practitioner who has never seen run C | — |
-| T5 | S6, S7 | Write `docs/validation/run-d.md` and `run-e.md` from the transcripts, failures named by class | — |
-| T6 | S6, S8 | Extend `docs/validation/index.md` with the cost table | — |
-| `J1` | S4 | Blind judge on both briefs before any run: method vocabulary, expected size, any sentence that tells the character the answer | — |
-| `J2` | S8 | Judge the pages and the pull-request body against the transcripts, once the runs exist | — |
+| T1 | S4 | Freeze both briefs and have a blind judge read them for leaks | a43b307, 242d7d9, 89420ed, b2ae614 |
+| T2 | S2, S3 | Prepare an isolated workspace per run: the packaged artifact installed, no access to this repository | — (left none; isolated temp dirs, gone) |
+| T3 | S1, S5 | Run D — the bakery, a practitioner with the client's brief | — (left none; transcript never committed; page 37b5920) |
+| T4 | S1, S5, S9 | Run E — the distributor, a practitioner who has never seen run C | — (left none; transcript never committed; page a0946f7) |
+| T5 | S6, S7 | Write `docs/validation/run-d.md` and `run-e.md` from the transcripts, failures named by class | 37b5920, a0946f7 |
+| T6 | S6, S8 | Extend `docs/validation/index.md` with the cost table | — (left none; cost table carried by release-bundle T14) |
+| `J1` | S4 | Blind judge on both briefs before any run: method vocabulary, expected size, any sentence that tells the character the answer | a43b307, 242d7d9, 89420ed, b2ae614 |
+| `J2` | S8 | Judge the pages and the pull-request body against the transcripts, once the runs exist | see L8 |
 
 ## Log
 
@@ -134,3 +134,27 @@ Two SUGGESTIONs, both against this record rather than the briefs, both applied:
 
 **`J1` is closed.** The briefs are frozen at `d-bakery.md` `sha256:6a07bdd7…d0cc9` and `e-distributor.md`
 `sha256:b8c35d48…006e`; those hashes survive this entry because it edits the record, not the bytes.
+
+**L8** — the task record is completed (`odd/tasks/release-bundle.md` `T10`, `S11`), and `J2` is closed over what the
+repository holds:
+
+- **T1 / `J1`** — `a43b307` froze the briefs and B2's specs; `242d7d9` and `89420ed` corrected the briefs in `J1`
+  rounds 1 and 2; `b2ae614` closed `J1` with round 3.
+- **T2** — left no commit: the workspaces lived in isolated temporary directories that are gone.
+- **T3 (run D) / T4 (run E)** — left no commit of their own: the runs lived in those directories and their
+  transcripts were never committed. The pages are the only surviving record; what their tables, quotes and wall
+  clock state cannot be re-verified, and that is `J2`'s limit.
+- **T5** — the pages: `37b5920` (`docs/validation/run-d.md`) and `a0946f7` (`docs/validation/run-e.md`).
+- **T6** — left no commit: `docs/validation/index.md` carries no cost table; the table is carried by
+  `odd/tasks/release-bundle.md` `T14` (`S10`).
+- **`J2`** — one blind `SINGLE` judge (`jd-judge-a`, `mxpb1vj4-m-9yfo`) over the pages (`run-d.md`, `run-e.md`,
+  `index.md`) and the pull-request bodies of #108 and #111 against what the repository holds. Two rows:
+  - `JD-A-001` WARNING — "three review rounds" accepted run D's rate (`run-e.md:62`, `:79`) and "missed by three
+    review rounds" (`run-d.md:106`) contradicted run D's own table, where the estimate phase took two rounds
+    (`run-d.md:14-18`), and the same erratum's "across two rounds" (`run-d.md:102`). Corrected on the pages to
+    "two", on the same lines.
+  - `JD-A-002` SUGGESTION — the PR #108 and #111 bodies moved `docs/validation/index.md` without naming it. The
+    bodies are frozen GitHub history; recorded here, not edited.
+  - **Limit** — the transcripts being gone, nothing in the repository confirms or refutes the round and finding
+    tables beyond their internal sums, the quoted reviewer and client lines, the wall clock, or the fresh-session
+    premise; the judge found no claim contradicted by code, tests or docs.
