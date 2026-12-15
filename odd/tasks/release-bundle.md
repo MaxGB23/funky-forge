@@ -397,3 +397,11 @@ Consequence for `T11`–`T14`: the briefs and pages of F and G and the `T14` tab
 money by phase and by review round against the project's complexity, and the findings per round under the `B1`
 stopping rule show whether each round was necessary; `T14` must name the gap that no small project has been run
 under the `B1` cap (run C predates it). No task is added or dropped; `S16` stands.
+
+**L8** — the F and G briefs frozen before their runs (`T11`). A blind leak judge (`jd-judge-b`, `mxpbjp83-p-i39x`
+round 1, `mxpbkyey-q-y1r8` round 2) read both briefs for the B2 S4 leaks: round 1 returned three rows (one WARNING:
+G's "what I can tell you" paragraph enumerated discovery dimensions in the author's voice; two SUGGESTIONs: F's
+closing sentence pre-announced the quotation boundary and the label "Size of the thing" framed project size); all
+rewritten before any run; round 2 clean. Frozen hashes, recorded before any run reads them:
+`odd/scenarios/f-company.md` `sha256:c465e5fde18f42bcab5047bcd2a2a72cf5de6068556a4cdd5bd0b53de2a51f50`,
+`odd/scenarios/g-law-office.md` `sha256:2821f29f11adf850466fd921b72eefd3b56d831c7b31cd832db0204f2eee2357`.
