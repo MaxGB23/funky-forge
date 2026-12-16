@@ -25,8 +25,8 @@ the year-one project as scoped (the brief is to be changed separately). `check p
 exits `1` with `BLOCK_VERDICT`. No estimate and no proposal exist (their `init` skeletons stand at `draft`).
 
 **B2 S5 primary outcome — NO.** Scored from the transcript by a reader who did not run the run: `jd-judge-b`, task
-`mxpeaifr-19-texq` (`odd/transcripts/run-f.md:21-26`), because only the problem brief was approved and no price was
-ever produced.
+`mxpeaifr-19-texq` (`odd/transcripts/run-f.md:28-29`), because only the problem brief was approved and no price was
+ever produced (`:21-26`).
 
 ## Cost record (S10)
 
