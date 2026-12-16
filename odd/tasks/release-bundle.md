@@ -199,17 +199,17 @@ steps of S2 and none of them. They remain rows of `odd/backlog.md`.
 | T7 | S5, S6, S7, S8 | inline | Present-state docs: `docs/artifacts.md:57-150` with the `## Format versions` policy, `docs/cli.md:68-117`, `docs/method.md:27-33,68-74`, the amendment of invariant 1 in `docs/philosophy.md:58-59` and the resolved open decision at `:92-93` with its reason, the cross-reference in `docs/release.md` | 3bf31cc |
 | T8 | S9 | inline | The stopping rule in `skill/references/revision.md` `## Convergence` (`:144-150`), the companion sentences at `docs/method.md:125-128` and the BLOCK-only `## Convergence` at `docs/method.md:76-81`, with the C/D/E numbers | 8f63b7c, 49cd301 |
 | T9 | S12 | inline | Backlog cleanup in `odd/backlog.md`: remove B5, B6, B9; correct B1 and record the cap answer; correct the opening line at `:8`; correct B3's example code at `:58` that S5 retires; point delivered rows at this document | 7131f0e |
-| T10 | S11 | inline + `SINGLE` judge | Complete B2's record: the commits of `odd/tasks/b2-simulated-runs.md` and its `J2` round over the pages and the pull-request bodies, naming the missing transcripts | — |
-| T11 | S13 | inline + blind judge | Author and freeze the briefs for F (`odd/scenarios/f-*.md`) and G (`odd/scenarios/g-*.md`); a blind judge reads each for the B2 S4 leaks; hashes recorded in the log before any run | — |
+| T10 | S11 | inline + `SINGLE` judge | Complete B2's record: the commits of `odd/tasks/b2-simulated-runs.md` and its `J2` round over the pages and the pull-request bodies, naming the missing transcripts | fb0925b |
+| T11 | S13 | inline + blind judge | Author and freeze the briefs for F (`odd/scenarios/f-*.md`) and G (`odd/scenarios/g-*.md`); a blind judge reads each for the B2 S4 leaks; hashes recorded in the log before any run | ee6fa92 |
 | T12 | S10, S13 | funky-lakra, isolated `$TEMP` | Run F — the large company — on the candidate tarball; commit its transcript at `odd/transcripts/run-f.md`; publish `docs/validation/run-f.md` with the S10 record, the named scorer of the B2 S5 outcome, and its row in `docs/validation/index.md` | 7951880 |
 | T13 | S10, S13, S14 | funky-lakra, isolated `$TEMP` | Run G — the domain expert, per S14 — on the candidate tarball; commit its transcript at `odd/transcripts/run-g.md`; publish `docs/validation/run-g.md` with the S10 record, the named scorer, and its row in `docs/validation/index.md` | adeeef1 |
 | T14 | S10, S11, S13 | inline | `docs/validation/index.md`: the cost table for C, D, E, the E re-run, F and G in the S10 fields, `not recorded` and `not measured` where a run left them so | 7caa354 |
-| T15 | S15 | inline | Version `0.4.0` in `package.json`, `skill/SKILL.md` and the `docs/cli.md` captures; `docs/releases/0.4.0.md` with every upgrade step of S15, linked from `docs/release.md:103-104`; `J4` before the tag | — |
+| T15 | S15 | inline | Version `0.4.0` in `package.json`, `skill/SKILL.md` and the `docs/cli.md` captures; `docs/releases/0.4.0.md` with every upgrade step of S15, linked from `docs/release.md:103-104`; `J4` before the tag | 062852b, 55ed675, 34bc2ee |
 | T16 | S15 | inline + owner 2FA | The release itself: push the tag after `T1`–`T15` are done and `J4` has passed; CI stages; the owner approves with 2FA; verify what users get; publish the GitHub Release after the approval | — |
-| `J1` | S1-S16 | `PAIR`, two blind judges | Judgment: `before-code` on this plan before the first source write — rounds 1, 2 and 3 returned (`L3`, `L4`, `L6`), the third on the owner's authorization | — |
-| `J2` | S1-S16 | `PAIR` | Judgment: `open-change` on each pull request's claims before it opens | — |
-| `J3` | S1-S16 | `SINGLE` | Judgment: closing audit when every `T*` row is done | — |
-| `J4` | S15 | `SINGLE` | Judgment: `open-change` on `docs/releases/0.4.0.md` before the tag | — |
+| `J1` | S1-S16 | `PAIR`, two blind judges | Judgment: `before-code` on this plan before the first source write — rounds 1, 2 and 3 returned (`L3`, `L4`, `L6`), the third on the owner's authorization | 1d861dc (`L3`–`L6`) |
+| `J2` | S1-S16 | `SINGLE` per PR (`PAIR` on #117) | Judgment: `open-change` on each pull request's claims before it opens | PR bodies #116–#128 (`L9`) |
+| `J3` | S1-S16 | `SINGLE` | Judgment: closing audit when every `T*` row is done | see `L9` |
+| `J4` | S15 | `SINGLE` | Judgment: `open-change` on `docs/releases/0.4.0.md` before the tag | 55ed675, 34bc2ee (PR #128) |
 
 ## Log
 
@@ -405,3 +405,14 @@ closing sentence pre-announced the quotation boundary and the label "Size of the
 rewritten before any run; round 2 clean. Frozen hashes, recorded before any run reads them:
 `odd/scenarios/f-company.md` `sha256:c465e5fde18f42bcab5047bcd2a2a72cf5de6068556a4cdd5bd0b53de2a51f50`,
 `odd/scenarios/g-law-office.md` `sha256:2821f29f11adf850466fd921b72eefd3b56d831c7b31cd832db0204f2eee2357`.
+
+**L9** — `J3`, the `SINGLE` closing audit (`jd-judge-a`, task `mxpvfdo9-2f-h1rb`; artifact frozen at
+`88ab2a30`), returned four rows and all four are corrected. The checkpoint rows `J1`, `J2` and `J4` showed
+`—` in the Commit cell although they ran: `J1` now names `1d861dc` and `L3`–`L6`, `J2` the pull-request
+bodies #116–#128, and `J4` `55ed675` and `34bc2ee` with the body of #128; `J3` names this audit's correction commit. `T10`,
+`T11` and `T15` showed `—` although their work is committed: `fb0925b`, `ee6fa92`, and `062852b`,
+`55ed675`, `34bc2ee`. `J2`'s Route cell said `PAIR` while the per-pull-request rounds ran `SINGLE`
+(`jd-judge-a`), the protocol's route for a one-work-unit change, with `PAIR` only on #117; the cell now states the
+route taken. The GitHub Release body listed PRs #116–#131 as built into the release: tag `v0.4.0` is commit
+`1b8f055`, the merge of #128, so the body now names #116–#128 in the release and #129–#132 as post-tag
+documentation. No spec or task changes its outcome.
