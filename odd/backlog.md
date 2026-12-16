@@ -78,7 +78,19 @@ phase; and whether the cross-harness comparison runs this skill or each harness'
 (`not measured` when it reports nothing); cost is attributed to phase and review round; the run identity records
 the pinned commit, the tarball hash, the harness, the model and the prompt set; the table records both axes — money
 at a declared rate and wall clock per phase. Still open: the re-runnable script, and the cross-harness comparison
-(`B7`). One gap remains: no small project has been run under the `B1` cap (run C predates it).*
+(`B7`). Run G is the one small project run under the `B1` cap; the remaining gaps (tokens and run money not measured, per-phase wall clock not recorded, one small sample, no large-project price) are named in `docs/validation/index.md`.*
+
+## B15 — Update the release skill and the contribution policies
+
+**Asked by the owner on 2026-12-16**, verbatim: «Añade al backlog una tarea de actualizar la skill de release,
+políticas de contribución, etc., deja que esté pendiente preguntarme qué cambios, aún no lo debatiremos para no
+distraernos».
+
+**What**: revisit `.agents/skills/release/SKILL.md`, `CONTRIBUTING.md`, `AGENTS.md`, `docs/release.md` and the
+pull-request policy to match how the 0.4.0 cycle actually ran, as the owner lists.
+
+**Open at the session**: which changes the owner wants in each of those files. Pending the owner's answers;
+nothing is proposed here and it is not debated yet. Not part of 0.4.0.
 
 ## B3 — One human sentence per error code
 

@@ -107,6 +107,8 @@ the commit the tag points at, the `dist.integrity` the registry returned, and th
 What each published version promised, kept beside the process it came from: [releases/0.3.0.md](releases/0.3.0.md)
 and [releases/0.3.1.md](releases/0.3.1.md), and [releases/0.4.0.md](releases/0.4.0.md). A note is written before the tag and is not edited after it.
 
+The evidence review of 0.4.0 — what the release adds over npm `0.3.0` and whether the tests, runs and records met the owner's initial prompt — is [releases/0.4.0-evidence.md](releases/0.4.0-evidence.md).
+
 ## Merging
 
 A pull request merges when its checks have **finished**, which is a state list and not a feeling:
