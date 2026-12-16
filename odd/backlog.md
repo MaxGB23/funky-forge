@@ -42,7 +42,8 @@ measured (stuck time, wrong command, abandonment), and whether the runs are publ
 *Answered by `odd/tasks/release-bundle.md` S10 and S13 and `odd/tasks/b2-simulated-runs.md` S5 for runs D–F:
 the character reads the frozen brief and gets the installed package and its skill in an isolated directory; the
 primary outcome is one bit (B2 `S5`); each run is a validation page linked from `docs/validation/index.md`.
-Still open here: the non-technical operator and the second harness (`B7`).*
+Still open here: validation with an independent real non-technical user (who interacts with the agent in natural
+language, never CLI commands) and the second harness (`B7`).*
 
 ## B14 — What a project costs: time, tokens and money per phase
 
