@@ -26,8 +26,7 @@ exercised her recorded decision: she stopped the design review cycle and withdre
 `1` with `BLOCK_VERDICT`; no estimate and no proposal were written (their `init` skeletons stand at `draft`).
 
 **The B2 S5 primary outcome** — did the run end with an approved proposal whose price the client can restate as
-summable lines? — **NO**, scored from this transcript by a reader who did not run it: **jd-judge-b**, task
-`mxyz` (see `docs/validation/run-f.md`). No price exists.
+summable lines? — **NO**, scored from this transcript by a reader who did not run it: **jd-judge-b**, task `mxpeaifr-19-texq`. No price exists.
 
 ## Review rounds and corrections
 
