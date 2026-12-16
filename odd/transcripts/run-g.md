@@ -15,7 +15,7 @@ itself; nothing is estimated here except the per-round summary labels.
 | Isolation | workspace `C:\Users\cb147\AppData\Local\Temp\ff-runs\run-g\`: `src/` from `git archive f33e1e9`, `inst/` from `npm install funky-forge-0.3.1.tgz`, `proc/` the working project, `reviews/` the reviewer outputs; characters were instructed to read only the installed skill and the client's message, never the repository |
 | Start / end (UTC) | workspace `2026-12-16T00:50:37Z`, transcript written `2026-12-16T02:06:30Z` |
 | Client (simulated human, domain expert) | Ricardo Mendiola, lawyer, Mexico City (three lawyers and a paralegal, labour and family cases) |
-| Human turns | five client turns, verbatim below (`human-turns.md` in the offline mirror) |
+| Human turns | six client turns, verbatim below (`human-turns.md` in the offline mirror) |
 
 ## Outcome
 
@@ -139,7 +139,7 @@ Practitioner session `mxpezziu-1c-pihn` (continues `mxpf2pxa-1d-i7ds`, `mxpf69az
 - **Client decision:** the design cycle stopped at the two-round cap with the one round-2 high finding already fixed in
   the standing body; the client declined a third design round. The estimate used a third round, authorized in
   `decisions.md` because the two round-2 high findings were client questions.
-- **Tool or method:** none that blocked the run. The default cap was reached in design, estimate and proposal; design
+- **Tool or method:** none that blocked the run. The default cap was reached in design and estimate; design
   stopped at the cap with `PASS_WITH_RISKS`, estimate needed the client's third-round authorization, proposal
   converged in one round. All findings on record were fixed in the standing body; no accepted risks were recorded.
 
@@ -191,6 +191,10 @@ Practitioner session `mxpezziu-1c-pihn` (continues `mxpf2pxa-1d-i7ds`, `mxpf69az
 «What I understand I am buying and why the price is what it is: the work is 338.7 hours expected (at the likely case 329 hours), at the base rate I agreed of 450 pesos an hour, and on top of that 20% for contingency and 30% margin, which makes 702 pesos an hour loaded, and that gives 237,744 pesos before IVA — that is the expected price. Low case 161,460, high case 341,172. On top: hosting and backups 600 pesos a month, 7,200 a year paid to the providers; and the yearly maintenance allowance of 8 hours at 450, 3,600 pesos a year, outside the ceiling. So year one all-in expected is 248,544 pesos, which fits under my 250,000 ceiling with 1,456 to spare; the net cost without the maintenance allowance is 244,944. IVA is separate on the invoice (38,039.04 at the expected price) and my accountant credits it. If the work goes to the high end, 486 hours, you stop before passing 242,800 before tax plus hosting because my 250,000 is a hard cap; you bring me the cuts listed in the proposal — the audit log filter screen, the plain single-page PDF, the combined admin form — or the reduced-scope option of 324.7 hours at 227,916 before tax, 238,716 all in, and I choose what to drop. The bug fixes for 30 days after go-live and the month-3 check are inside the price. That is why the price is what it is, and I approve the proposal for phase 4 as it stands. Go ahead.»
 
 
+
+## Turn 6 — 2026-12-16 (relayed during estimate round 3; exact minute not recorded) — Ricardo Mendiola clarifies the metric window
+
+«Do not amend the brief. Keep its wording: the success metric is measured over the 6 months after the office starts using the tool. The first four weeks are when Marisol and the lawyers upload the papers of the old open cases; the metric counts all papers of open cases uploaded, existing ones included, from the start of those 6 months. Remove “measured from 30 days after go-live”.»
 
 ## Decisions recorded in the run (`proc/.funky-forge/decisions.md`, verbatim)
 

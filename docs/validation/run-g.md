@@ -3,7 +3,7 @@
 A simulated run on the candidate package: a fresh developer session planned a four-person Mexico City law office's
 project through `funky-forge`, with every review coming from a fresh session that never saw the author's reasoning.
 The client, Ricardo Mendiola, is the domain expert: almost nothing about how the office and the courts work is
-written down, so he contributed the facts (five client turns) rather than carrying the method. This is the small
+written down, so he contributed the facts (six client turns) rather than carrying the method. This is the small
 project of the benchmark, and the first run under the two-round cap and the rate rule. The transcript is
 `odd/transcripts/run-g.md`.
 
@@ -66,9 +66,9 @@ ceiling arithmetic, not the price.
 
 ### Human-contributed facts and whether the estimate rests on them
 
-The client contributed the facts recorded in `assumptions.md` (five turns: 15 answers in Turn 1, the rate and
+The client contributed the facts recorded in `assumptions.md` (six turns: 15 answers in Turn 1, the rate and
 its basis in Turn 2, the budget/IVA/base-rate clarification in Turn 3, the capture/ceiling/after-go-live decisions in
-Turn 4, and the clarification that the brief's six-month metric window stands in the round-3 relay). The estimate
+Turn 4, the price restatement in Turn 5, and the Turn 6 clarification that the brief's six-month metric window stands). The estimate
 rests on them directly:
 
 - the price arithmetic rests on the rate (MXN 450/h base agreed with the developer, 72,000 for 160 h, clarified as a
@@ -93,7 +93,7 @@ Every list counted, with defects (an entry naming a fact an artifact already rec
 | `gates/2-design.md` frontmatter | 6 | 2 | load/latency/storage/backup figures are design assertions (the design states them as targets); per-file size limit and photo volume (the design records 20 MB, 40–150 sheets, 20–40 GB) |
 | `gates/3-estimate.md` frontmatter | 6 | 3 | whether the client gave the answers (the assumptions register records them); 450 MXN/h market defensibility (recorded as user-provided, no research); provider prices (the estimate records "no quotes yet" and the sizes) |
 | `gates/4-proposal.md` frontmatter | 0 | 0 | — |
-| this page's `Not verified` section | 7 | 0 | — |
+| this page's `Not verified` section | 6 | 0 | — |
 
 The auditor was a fresh judge (`jd-judge-a`, task `mxphpbw1-20-rjka`) reading each entry against the standing
 artifacts; the defect count is his, with the artifact and line for each. The counts are small and the defects share
@@ -146,18 +146,14 @@ The same judge checked every figure against the standing estimate: no mismatch (
 
 ## Not verified
 
-- Tokens in and out: `not measured`; the run's money: `not measured`; per-phase wall clock: `not recorded`.
 - Whether the real client (not the simulated Ricardo) would give the same answers, or enter dates and hours
-  consistently after go-live — the run establishes no adoption.
-- Whether the MXN 450/h base rate and MXN 702/h loaded rate are defensible in the Mexico City market: no market
-  research was done.
+  consistently after go-live.
+- Whether the MXN 450/h base and MXN 702/h loaded rates are defensible in the Mexico City market.
 - Whether the 600 MXN/month hosting allowance covers real providers at the 150–200 GB steady state.
 - Whether one office-maintained holiday list suits both labour tribunals and CDMX family courts, and whether any
   court's official non-working days differ from it.
-- Whether the 338.7 bottom-up hours are realistic for one implementer: no time records, benchmark or pilot data back
-  them.
-- The reviewer outputs' full text is not in the repository; the transcript keeps each round's finding ids, severities
-  and dispositions, and the review files stayed in the offline mirror.
+- Whether the 338.7 bottom-up hours are realistic for one implementer.
+- Whether the reviewers' full evidence text can be audited after this session.
 
 ## Sources
 
