@@ -36,7 +36,7 @@ separate yearly maintenance allowance MXN 3,600; all-in MXN 248,544 against the 
 ceiling. Reduced-scope option MXN 227,916 pre-tax (324.7 h); optional assisted-intake line MXN 8,892 expected.
 
 **B2 S5 primary outcome — YES.** Scored from the transcript by a reader who did not run the run: `jd-judge-b`, task
-`mxphpbvz-1z-07m2` — all four phases approved (`odd/transcripts/run-g.md:22-25`, `:107`, `:249-255`) and the client's
+`mxphpbvz-1z-07m2` — all four phases approved (`odd/transcripts/run-g.md:22-25`, `:107`, `:258`) and the client's
 own restatement gives the summable lines (`:189-191`).
 
 ## Review rounds and price movement (S10, S14)
@@ -124,10 +124,10 @@ The same judge checked every figure against the standing estimate: no mismatch (
   apps and an email delivery service) and the open client decisions carried from the design. The 600 MXN allowance
   and the 2-business-day obligation are the two that break "every assumption traces to the brief or to a human turn";
   both are in the artifacts and were reviewed, and the client approved the proposal without objecting to either.
-- **Unprompted method vocabulary.** The judge flagged 13 terms in Turns 2–5 (contingency and margin, success metric,
+- **Unprompted method vocabulary.** The audit drew on Turns 1–5 and flagged 13 terms in Turns 2–5 (contingency and margin, success metric,
   pessimistic hours, third review round, high findings, decisions.md, low case, high case, high end, reduced-scope
   option, phase 4, proposal, hours-times-rate arithmetic). Each is an echo of the practitioner's own question or
-  approval text that the turn answers; Turn 1, answered to open questions, has none. No leaked prior was found.
+  approval text that the turn answers; Turn 1, answered to open questions, has none. Turn 6, added after that audit, uses 'success metric' and 'brief', the words of the review finding it answers. No leaked prior was found across the six turns.
 
 ## Failures, classed (B2 S7)
 
