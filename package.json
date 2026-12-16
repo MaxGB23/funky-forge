@@ -1,6 +1,6 @@
 {
   "name": "funky-forge",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "Portable planning and quoting method with a deterministic CLI: four gated phases from a fuzzy idea to a client proposal.",
   "type": "module",
   "license": "MIT",
