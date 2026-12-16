@@ -208,7 +208,7 @@ steps of S2 and none of them. They remain rows of `odd/backlog.md`.
 | T16 | S15 | inline + owner 2FA | The release itself: push the tag after `T1`–`T15` are done and `J4` has passed; CI stages; the owner approves with 2FA; verify what users get; publish the GitHub Release after the approval | — |
 | `J1` | S1-S16 | `PAIR`, two blind judges | Judgment: `before-code` on this plan before the first source write — rounds 1, 2 and 3 returned (`L3`, `L4`, `L6`), the third on the owner's authorization | 1d861dc (`L3`–`L6`) |
 | `J2` | S1-S16 | `SINGLE` per PR (`PAIR` on #117) | Judgment: `open-change` on each pull request's claims before it opens | PR bodies #116–#128 (`L9`) |
-| `J3` | S1-S16 | `SINGLE` | Judgment: closing audit when every `T*` row is done | see `L9` |
+| `J3` | S1-S16 | `SINGLE` | Judgment: closing audit when every `T*` row is done | 6bb39a0 (`L9`) |
 | `J4` | S15 | `SINGLE` | Judgment: `open-change` on `docs/releases/0.4.0.md` before the tag | 55ed675, 34bc2ee (PR #128) |
 
 ## Log
