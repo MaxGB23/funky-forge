@@ -11,6 +11,7 @@ transcripts rather than from memory — each records what was asked, what the to
 | [Run D](run-d.md) | A bakery priced through the CLI, with every review from a session that never saw the author | `funky-forge`, a simulated character and seven fresh-session reviews |
 | [Run E](run-e.md) | The distributor run C measured, and the place the method stops when no rate exists | `funky-forge`, stopped at `RATE_MISSING` |
 | [Run F](run-f.md) | The large company (Alimentos del Bajío Norte), the flow put on its largest size | `funky-forge`, stopped at `design` after six `BLOCK` rounds |
+| [Run G](run-g.md) | The domain expert (a four-person law office), the small project | `funky-forge`, all four phases approved; MXN 237,744 expected |
 
 A run is evidence, not a testimonial: the findings it recorded are findings the method has had to answer for. The
 gaps a run leaves open are listed in the page's own `not verified` section, because a validation page that claims
